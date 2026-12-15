@@ -1,0 +1,18 @@
+{
+  "name": "TrabaPro",
+  "short_name": "TrabaPro",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d0d10",
+  "theme_color": "#991b1b",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='104' fill='%230d0d10'/><circle cx='256' cy='256' r='172' fill='none' stroke='%23f59e0b' stroke-width='22'/><text x='256' y='336' font-size='228' text-anchor='middle' fill='%23dc2626' font-family='Georgia,serif' font-weight='900'>T</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
