@@ -12,7 +12,6 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <style>
-/* Sistema tipográfico: Cinzel (display) · JetBrains Mono (técnico) · Plus Jakarta Sans (UI) */
 :root{--font-display:'Cinzel',Georgia,serif;--font-ui:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 body{font-family:var(--font-ui);-webkit-tap-highlight-color:transparent;overflow-x:hidden}
 .f-display{font-family:var(--font-display);letter-spacing:.025em}
@@ -43,20 +42,14 @@ body{font-family:var(--font-ui);-webkit-tap-highlight-color:transparent;overflow
 
 .kpi-card{position:relative}
 .kpi-card::before{
-  content:'';
-  position:absolute;
-  inset:0 0 auto 0;
-  height:2px;
+  content:'';position:absolute;inset:0 0 auto 0;height:2px;
   background:linear-gradient(90deg,transparent,rgba(245,158,11,.45),transparent);
-  opacity:.65;
-  pointer-events:none
+  opacity:.65;pointer-events:none
 }
 
 .subcard{
   background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015));
-  border:1px solid rgba(255,255,255,.08);
-  border-radius:16px;
-  overflow:hidden;
+  border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;
   transition:border-color .2s,background .2s
 }
 .subcard:hover{border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.04)}
@@ -72,7 +65,6 @@ body{font-family:var(--font-ui);-webkit-tap-highlight-color:transparent;overflow
   background:linear-gradient(180deg,#121216 0%,#09090b 100%);
   box-shadow:inset -1px 0 0 rgba(255,255,255,.05),16px 0 40px rgba(0,0,0,.35)
 }
-.tight{padding:8px}
 .flush{padding:0;overflow:hidden}
 
 .btn{
@@ -257,7 +249,7 @@ html.sol .fchip.on{background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff
 const $ = id => document.getElementById(id);
 const E = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY = 'trabapro_v1', FREE = 10, SECRET = 'CAMBIA-ESTA-CLAVE-ANTES-DE-VENDER';
-const WA_ADMIN = '18090000000'; // Cambia este número por tu WhatsApp real (código de país + número)
+const WA_ADMIN = '18090000000'; // Cambia por tu número de WhatsApp (código de país + número)
 const SEXO = ['Gallo','Pollo','Gallina','Polla'];
 const COLOR = ['Giro','Indio','Cenizo','Canelo','Pinto','Blanco','Negro','Gallino'];
 const CRESTA = ['Sierra','Rosa','Pava'];
@@ -265,6 +257,17 @@ const ESTADO = ['En Cría/Levante','En Cuido','Disponible/Listo','Padrote','Gall
 const IMG = t => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#2a2a2f"/><text x="100" y="128" font-size="90" text-anchor="middle">${t}</text></svg>`);
 const hoy = () => new Date().toISOString().slice(0, 10);
 const fmt = n => 'RD$ ' + Number(n).toLocaleString('es-DO');
+
+function normalizarPeleas(p) {
+  const jugadas = Math.max(0, Number(p?.jugadas) || 0);
+  const ganadas = Math.max(0, Number(p?.ganadas) || 0);
+  const tablas = Math.max(0, Number(p?.tablas) || 0);
+  const perdidas = Math.max(0, Number(p?.perdidas) || 0);
+  const total = Math.max(jugadas, ganadas + tablas + perdidas);
+  return {jugadas: total, ganadas, tablas, perdidas};
+}
+const recAve = a => normalizarPeleas(a?.peleas);
+const esGallo = a => a && /Gallo|Pollo/i.test(a.sexo || '');
 
 function pagarWA() {
   const traba = db.traba || 'Sin nombre';
@@ -276,11 +279,11 @@ function seed() {
   return {
     traba: 'Traba Demo',
     aves: [
-      {id:'a1',placa:'A-101',nombre:'El Rey',sexo:'Gallo',color:'Giro',cresta:'Sierra',nac:'2024-03-10',estado:'Padrote',linea:'Hatch',padre:'',madre:'',foto:IMG('🐓'),notas:''},
-      {id:'g1',placa:'G-201',nombre:'La Negra',sexo:'Gallina',color:'Negro',cresta:'Rosa',nac:'2023-06-01',estado:'Gallina Madre',linea:'Kelso',padre:'',madre:'',foto:IMG('🐔'),notas:''},
-      {id:'a2',placa:'A-102',nombre:'Canelo Real',sexo:'Gallo',color:'Canelo',cresta:'Pava',nac:'2025-01-15',estado:'En Cuido',linea:'Roundhead',padre:'a1',madre:'g1',foto:IMG('🐓'),notas:''},
-      {id:'a3',placa:'A-103',nombre:'Pinto Veloz',sexo:'Pollo',color:'Pinto',cresta:'Sierra',nac:'2026-04-20',estado:'En Cría/Levante',linea:'Hatch',padre:'a1',madre:'g1',foto:IMG('🐤'),notas:''},
-      {id:'c1',placa:'C-301',nombre:'Blanco Sol',sexo:'Gallo',color:'Blanco',cresta:'Sierra',nac:'2025-08-05',estado:'Disponible/Listo',linea:'Español',padre:'a1',madre:'',foto:IMG('🐓'),notas:''}
+      {id:'a1',placa:'A-101',nombre:'El Rey',sexo:'Gallo',color:'Giro',cresta:'Sierra',nac:'2024-03-10',estado:'Padrote',linea:'Hatch',jaula:'Jaula #01',padre:'',madre:'',foto:IMG('🐓'),notas:'',peleas:{jugadas:3,ganadas:3,tablas:0,perdidas:0}},
+      {id:'g1',placa:'G-201',nombre:'La Negra',sexo:'Gallina',color:'Negro',cresta:'Rosa',nac:'2023-06-01',estado:'Gallina Madre',linea:'Kelso',jaula:'Jaula #02',padre:'',madre:'',foto:IMG('🐔'),notas:'',peleas:{jugadas:0,ganadas:0,tablas:0,perdidas:0}},
+      {id:'a2',placa:'A-102',nombre:'Canelo Real',sexo:'Gallo',color:'Canelo',cresta:'Pava',nac:'2025-01-15',estado:'En Cuido',linea:'Roundhead',jaula:'Jaula #05',padre:'a1',madre:'g1',foto:IMG('🐓'),notas:'',peleas:{jugadas:2,ganadas:1,tablas:1,perdidas:0}},
+      {id:'a3',placa:'A-103',nombre:'Pinto Veloz',sexo:'Pollo',color:'Pinto',cresta:'Sierra',nac:'2026-04-20',estado:'En Cría/Levante',linea:'Hatch',jaula:'Jaula #08',padre:'a1',madre:'g1',foto:IMG('🐤'),notas:'',peleas:{jugadas:0,ganadas:0,tablas:0,perdidas:0}},
+      {id:'c1',placa:'C-301',nombre:'Blanco Sol',sexo:'Gallo',color:'Blanco',cresta:'Sierra',nac:'2025-08-05',estado:'Disponible/Listo',linea:'Español',jaula:'Jaula #10',padre:'a1',madre:'',foto:IMG('🐓'),notas:'',peleas:{jugadas:1,ganadas:1,tablas:0,perdidas:0}}
     ],
     salud: [{id:'s1',ave:'a2',tipo:'Vacuna',nombre:'Newcastle',fecha:'2026-11-01',proxima:'2026-12-01'}],
     topes: [{id:'t1',ave:'c1',fecha:'2026-10-12',libras:'4.2',tiempo:'8 min',resultado:'Ganada',linea:'Hatch'}],
@@ -293,8 +296,9 @@ function seed() {
 }
 
 let db = JSON.parse(localStorage.getItem(KEY) || 'null') || seed();
+if (Array.isArray(db.aves)) db.aves.forEach(a => { a.peleas = recAve(a); });
 const save = () => localStorage.setItem(KEY, JSON.stringify(db));
-let tab = 'home', cur = null, fotoTmp = null, filtroEstado = 'Todos';
+let tab = 'home', cur = null, fotoTmp = null, filtroEstado = 'Todos', modoBusq = 'todo';
 
 const ave = id => db.aves.find(a => a.id === id);
 const nom = id => ave(id) ? ave(id).placa : id;
@@ -316,19 +320,20 @@ const fmtTiempo = v => { const m = String(v ?? '').match(/\d+(?:\.\d+)?/); retur
 const esFotoReal = a => !!a.foto && !/^data:image\/svg\+xml/i.test(a.foto);
 const ESTADO_DOT = {'Padrote':'#F59E0B','Gallina Madre':'#E0654A','En Cuido':'#EF4444','En Cría/Levante':'#4ADE80','Disponible/Listo':'#38BDF8','Vendido':'#A1A1AA','Baja':'#71717A'};
 const btnSubirFoto = a => `<button type="button" onclick="event.stopPropagation();editarAve('${a.id}')" class="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2.5 py-1.5 text-[11px] font-bold text-zinc-100 opacity-0 backdrop-blur transition hover:bg-black/85 focus:opacity-100 group-hover:opacity-100"><i data-lucide="upload" class="w-3.5 h-3.5"></i>Subir foto</button>`;
+
 function fotoHTML(a, aspect = 'aspect-[16/10]') {
   if (esFotoReal(a)) return `<div class="relative overflow-hidden ${aspect}"><img src="${a.foto}" alt="${E(a.nombre || a.placa)}" class="absolute inset-0 h-full w-full object-cover object-center group-hover:scale-105 transition duration-300"></div>`;
   return `<div class="relative overflow-hidden ${aspect} bg-[#17171A]" style="background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:14px 14px">
     <span class="absolute inset-0 flex items-center justify-center"><i data-lucide="bird" class="w-14 h-14 text-zinc-600"></i></span>
   </div>`;
 }
+
 function pieTecnico(a) {
-  const t = [...db.topes].filter(x => x.ave === a.id).sort((x, y) => (y.fecha || '').localeCompare(x.fecha || ''))[0];
+  const r = recAve(a);
   const partes = [];
+  if (esGallo(a)) partes.push(`<span class="mono font-bold text-amber-400">${r.ganadas}G/${r.jugadas}P</span>`);
   if (a.jaula) partes.push(`<span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i>${E(a.jaula)}</span>`);
-  if (a.nac) partes.push(`<span class="mono">${edad(a.nac)}</span>`);
-  if (t) partes.push(`<span class="mono">${E(fmtPeso(t.libras))}</span>`);
-  if (!a.jaula && !a.padre && !a.madre) partes.push(`<span class="italic text-zinc-600">Linaje y jaula pendientes</span>`);
+  if (!esGallo(a) && a.nac) partes.push(`<span class="mono">${edad(a.nac)}</span>`);
   if (!partes.length) return '<span></span>';
   return `<span class="mono inline-flex min-w-0 items-center gap-1.5 truncate text-[11px] text-zinc-400">${partes.join('<span class="text-zinc-700">·</span>')}</span>`;
 }
@@ -351,9 +356,63 @@ function go(t) { tab = t; cur = null; render(); window.scrollTo(0, 0); }
 function setFiltro(f) { filtroEstado = f; render(); }
 function abrir(id) { cur = id; render(); window.scrollTo(0, 0); }
 
+function sumarVictoria(id, ev) {
+  if (ev) ev.stopPropagation();
+  const a = ave(id);
+  if (!a) return;
+  const r = recAve(a);
+  r.ganadas += 1;
+  r.jugadas = Math.max(r.jugadas + 1, r.ganadas + r.tablas + r.perdidas);
+  a.peleas = r;
+  save();
+  toast(`🏆 Victoria sumada a ${a.nombre} (${r.ganadas}G / ${r.jugadas}P)`);
+  render();
+}
+
+function editarRecordModal(id) {
+  const a = ave(id);
+  if (!a) return;
+  const r = recAve(a);
+  modal(`<h3 class="text-xl font-black gold mb-1">Editar peleas · ${E(a.nombre)}</h3>
+  <p class="text-xs text-zinc-400 mb-3">Placa ${E(a.placa)} · Ajusta el historial de peleas del ejemplar.</p>
+  <div class="grid grid-cols-2 gap-3">
+    <div><label class="text-xs text-zinc-400">Peleas jugadas</label><input id="ep_jug" type="number" min="0" class="inp mt-1" value="${r.jugadas}"></div>
+    <div><label class="text-xs text-zinc-400">Ganadas</label><input id="ep_gan" type="number" min="0" class="inp mt-1" value="${r.ganadas}"></div>
+    <div><label class="text-xs text-zinc-400">Tablas</label><input id="ep_tab" type="number" min="0" class="inp mt-1" value="${r.tablas}"></div>
+    <div><label class="text-xs text-zinc-400">Perdidas</label><input id="ep_per" type="number" min="0" class="inp mt-1" value="${r.perdidas}"></div>
+  </div>
+  <div class="grid grid-cols-2 gap-2 mt-4">
+    <button class="btn alt" onclick="closeM()">Cancelar</button>
+    <button class="btn" onclick="guardarRecordModal('${a.id}')">Guardar récord</button>
+  </div>`);
+}
+
+function guardarRecordModal(id) {
+  const a = ave(id);
+  if (!a) return;
+  const ganadas = Math.max(0, Number($('ep_gan').value) || 0);
+  const tablas = Math.max(0, Number($('ep_tab').value) || 0);
+  const perdidas = Math.max(0, Number($('ep_per').value) || 0);
+  const jugadasInput = Math.max(0, Number($('ep_jug').value) || 0);
+  a.peleas = {
+    jugadas: Math.max(jugadasInput, ganadas + tablas + perdidas),
+    ganadas,
+    tablas,
+    perdidas
+  };
+  save();
+  closeM();
+  toast('✅ Récord de peleas actualizado');
+  render();
+}
+
 function render() {
-  document.querySelectorAll('.planBadge').forEach(el => el.textContent = db.lic.activa ? 'PRO ILIMITADO' : `FREE · ${db.aves.length}/${FREE}`);
-  document.querySelectorAll('[data-t]').forEach(b => { const on = b.dataset.t === tab; b.classList.toggle('text-red-500', on && b.classList.contains('nav-btn')); b.classList.toggle('side-active', on && b.classList.contains('side-btn')); });
+  document.querySelectorAll('.planBadge').forEach(el => el.textContent = db.lic.activa ? 'TRABEROS RD ★' : `PLAN FREE · ${db.aves.length}/${FREE}`);
+  document.querySelectorAll('[data-t]').forEach(b => {
+    const on = b.dataset.t === tab;
+    b.classList.toggle('text-red-500', on && b.classList.contains('nav-btn'));
+    b.classList.toggle('side-active', on && b.classList.contains('side-btn'));
+  });
   const q = $('q').value.trim().toLowerCase();
   const v = $('view');
   if (cur && ave(cur)) { v.innerHTML = vistaAve(ave(cur)); return; }
@@ -363,6 +422,30 @@ function render() {
   else if (tab === 'salud') v.innerHTML = saludHTML();
   else if (tab === 'fin') v.innerHTML = finHTML();
   else v.innerHTML = miTrabaHTML();
+}
+
+function tarjetaAveHTML(a, badgeCls = 'plate-badge') {
+  const r = recAve(a);
+  return `<article class="card flush group flex flex-col overflow-hidden hover:-translate-y-0.5 hover:shadow-xl transition duration-200">
+    <div class="relative cursor-pointer" onclick="abrir('${a.id}')">
+      ${fotoHTML(a)}
+      <span class="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/45 to-transparent"></span>
+      <span class="${badgeCls} badge-plate pointer-events-none absolute top-2 left-2 max-w-[70%] truncate">${E(a.placa)}</span>
+      <span class="chip pointer-events-none absolute top-2 right-2 uppercase tracking-[0.08em]"><span class="w-1.5 h-1.5 shrink-0 rounded-full" style="background:${ESTADO_DOT[a.estado] || '#A1A1AA'}"></span>${E(a.estado)}</span>
+      ${esFotoReal(a) ? '' : btnSubirFoto(a)}
+    </div>
+    <div class="px-3.5 pt-3 pb-2.5">
+      <div class="flex items-start justify-between gap-2">
+        <p class="f-display truncate text-[15px] font-bold uppercase leading-snug">${E(a.nombre || a.placa)}</p>
+        ${esGallo(a) ? `<button type="button" onclick="sumarVictoria('${a.id}', event)" class="shrink-0 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-extrabold text-amber-300 hover:bg-amber-500/20 transition" title="Sumar pelea ganada">+1 Ganada</button>` : ''}
+      </div>
+      <p class="text-xs text-zinc-400 truncate mt-0.5">${E(a.sexo)}${a.linea ? ` · <span class="mono">${E(a.linea)}</span>` : ''}${esGallo(a) ? ` · <span class="mono text-zinc-300">${r.ganadas}G-${r.tablas}T-${r.perdidas}P</span>` : ''}</p>
+    </div>
+    <div class="mt-auto flex items-center justify-between gap-2 border-t border-white/10 px-3.5 py-2.5">
+      ${pieTecnico(a)}
+      <button onclick="abrir('${a.id}')" class="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-amber-400/90 transition hover:text-amber-300">Ver ficha<i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+    </div>
+  </article>`;
 }
 
 function homeHTML() {
@@ -385,6 +468,7 @@ function homeHTML() {
       <div class="mt-3 h-1 w-full max-w-[150px] overflow-hidden rounded-full bg-white/[0.06]"><div class="h-full rounded-full transition-all duration-500" style="width:${pctV}%;background:${bar}"></div></div>
     </div>
     <div class="stat-ico shrink-0 border border-white/10 bg-white/[0.04] group-hover:scale-110"><i data-lucide="${ico}" class="w-6 h-6 lg:w-7 lg:h-7 ${icoCls}"></i></div></div>`;
+
   return `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
     ${tarjeta('bird', 'text-red-400', 'Aves activas', act.length, nacMes ? `+${nacMes} nacido${nacMes !== 1 ? 's' : ''} este mes` : 'Sin nacimientos este mes', pct(act.length, FREE), '#DC2626')}
     ${tarjeta('heart-pulse', 'text-amber-400', 'En cuido', cuido, cuido ? 'En preparación activa' : 'Ninguno en preparación', pct(cuido, act.length), '#F59E0B')}
@@ -396,23 +480,7 @@ function homeHTML() {
     <button onclick="go('aves')" class="shrink-0 inline-flex items-center gap-1.5 text-xs font-bold text-zinc-400 hover:text-amber-400 transition">Ver todos (${act.length})<i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
   </div>
   <div class="birds-grid grid gap-3 lg:gap-4">
-    ${destacados.map(a => `<article class="card flush group flex flex-col overflow-hidden hover:-translate-y-0.5 hover:shadow-xl transition duration-200">
-      <div class="relative cursor-pointer" onclick="abrir('${a.id}')">
-        ${fotoHTML(a)}
-        <span class="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/45 to-transparent"></span>
-        <span class="plate-badge badge-plate pointer-events-none absolute top-2 left-2 max-w-[70%] truncate">${E(a.placa)}</span>
-        <span class="chip pointer-events-none absolute top-2 right-2 uppercase tracking-[0.08em]"><span class="w-1.5 h-1.5 shrink-0 rounded-full" style="background:${ESTADO_DOT[a.estado] || '#A1A1AA'}"></span>${E(a.estado)}</span>
-        ${esFotoReal(a) ? '' : btnSubirFoto(a)}
-      </div>
-      <div class="px-3.5 pt-3 pb-2.5">
-        <p class="f-display truncate text-[15px] font-bold uppercase leading-snug">${E(a.nombre || a.placa)}</p>
-        <p class="text-xs text-zinc-400 truncate mt-0.5">${E(a.sexo)}${a.linea ? ` · <span class="mono">${E(a.linea)}</span>` : ''}</p>
-      </div>
-      <div class="mt-auto flex items-center justify-between gap-2 border-t border-white/10 px-3.5 py-2.5">
-        ${pieTecnico(a)}
-        <button onclick="abrir('${a.id}')" class="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-amber-400/90 transition hover:text-amber-300">Ver ficha<i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
-      </div>
-    </article>`).join('') || '<p class="card text-sm text-zinc-500 text-center col-span-full">No hay aves en cuido.</p>'}
+    ${destacados.map(a => tarjetaAveHTML(a, 'plate-badge')).join('') || '<p class="card text-sm text-zinc-500 text-center col-span-full">No hay aves en cuido.</p>'}
   </div>
   <div class="grid lg:grid-cols-3 gap-4 lg:gap-5 mt-8 items-start">
     <section class="card p-4 lg:p-5 lg:col-span-2">
@@ -471,22 +539,7 @@ function listaAves(q) {
     ${CATS.map(([n, f]) => `<button onclick="setFiltro('${n}')" class="fchip ${filtroEstado === n ? 'on' : ''}">${n}<span class="text-[10px] opacity-60">${base.filter(f).length}</span></button>`).join('')}
   </div>
   <div class="birds-grid grid gap-3 lg:gap-4">
-  ${l.map(a => `<article class="card flush group flex flex-col overflow-hidden hover:-translate-y-0.5 hover:shadow-xl transition duration-200">
-    <div class="relative cursor-pointer" onclick="abrir('${a.id}')">
-      ${fotoHTML(a)}
-      <span class="badge-gold badge-plate pointer-events-none absolute top-2 left-2 max-w-[70%] truncate">${E(a.placa)}</span>
-      <span class="chip pointer-events-none absolute top-2 right-2"><span class="w-1.5 h-1.5 shrink-0 rounded-full" style="background:${ESTADO_DOT[a.estado] || '#A1A1AA'}"></span>${E(a.estado)}</span>
-      ${esFotoReal(a) ? '' : btnSubirFoto(a)}
-    </div>
-    <div class="px-3.5 pt-3 pb-2.5">
-      <p class="f-display font-bold uppercase truncate">${E(a.nombre || a.placa)}</p>
-      <p class="text-xs text-zinc-400 truncate mt-0.5">${E(a.sexo)}${a.linea ? ` · <span class="mono">${E(a.linea)}</span>` : ''}</p>
-    </div>
-    <div class="mt-auto flex items-center justify-between gap-2 border-t border-white/10 px-3.5 py-2.5">
-      ${pieTecnico(a)}
-      <button onclick="abrir('${a.id}')" class="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-amber-400/90 transition hover:text-amber-300">Ver ficha<i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
-    </div>
-  </article>`).join('') || `<p class="card text-center text-zinc-500 py-10 col-span-full">${base.length ? 'Sin aves en esta categoría.' : 'Sin resultados.'}</p>`}
+  ${l.map(a => tarjetaAveHTML(a, 'badge-gold')).join('') || `<p class="card text-center text-zinc-500 py-10 col-span-full">${base.length ? 'Sin aves en esta categoría.' : 'Sin resultados.'}</p>`}
   </div>`;
 }
 
@@ -506,10 +559,14 @@ function arbol(a) {
     ${col([nodo('Ejemplar', a.id, true)])}
   </div>`;
 }
+
 function vistaAve(a) {
-  const sal = db.salud.filter(s => s.ave === a.id), tp = db.topes.filter(t => t.ave === a.id);
+  const sal = db.salud.filter(s => s.ave === a.id);
+  const tp = db.topes.filter(t => t.ave === a.id);
+  const r = recAve(a);
   const quien = (id, vacio) => id ? `${E(nom(id))}${ave(id) ? ' · ' + E(ave(id).nombre) : ''}` : vacio;
   const dato = (l, v) => `<div><p class="text-[11px] uppercase tracking-wide text-zinc-400">${l}</p><p class="font-semibold">${v}</p></div>`;
+
   return `<button onclick="cur=null;render()" class="text-zinc-400 flex items-center gap-1 font-semibold"><i data-lucide="arrow-left" class="w-4 h-4"></i>Volver</button>
   <div class="grid lg:grid-cols-2 gap-4 items-start">
     <div class="space-y-4 min-w-0">
@@ -525,9 +582,22 @@ function vistaAve(a) {
           ${dato('Línea / Casta', `<span class="mono">${E(a.linea || '—')}</span>`)}
           ${dato('Edad', `<span class="mono">${edad(a.nac)}</span>`)}
           ${dato('Estado', E(a.estado))}
-          ${dato('Sexo / Color', `${E(a.sexo)} · ${E(a.color)}`)}
+          ${dato('Peleas (G-T-P)', `<span class="mono gold font-bold">${r.ganadas}G - ${r.tablas}T - ${r.perdidas}P</span> <span class="mono text-xs text-zinc-400">(${r.jugadas} jug.)</span>`)}
         </div>
       </div>
+      ${esGallo(a) ? `<div class="card p-4 lg:p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="font-bold gold">Historial de peleas</h3>
+          <button class="btn alt !py-1.5 !px-3 text-xs" onclick="editarRecordModal('${a.id}')"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>Editar récord</button>
+        </div>
+        <div class="grid grid-cols-4 gap-2 text-center mb-3">
+          <div class="rounded-xl bg-zinc-900 border border-white/10 p-2.5"><p class="text-[10px] uppercase text-zinc-400">Jugadas</p><p class="mono text-lg font-extrabold">${r.jugadas}</p></div>
+          <div class="rounded-xl bg-green-950/50 border border-green-500/25 p-2.5"><p class="text-[10px] uppercase text-green-300">Ganadas</p><p class="mono text-lg font-extrabold text-green-400">${r.ganadas}</p></div>
+          <div class="rounded-xl bg-amber-950/40 border border-amber-500/25 p-2.5"><p class="text-[10px] uppercase text-amber-300">Tablas</p><p class="mono text-lg font-extrabold text-amber-300">${r.tablas}</p></div>
+          <div class="rounded-xl bg-red-950/40 border border-red-500/25 p-2.5"><p class="text-[10px] uppercase text-red-300">Perdidas</p><p class="mono text-lg font-extrabold text-red-400">${r.perdidas}</p></div>
+        </div>
+        <button class="btn wa w-full" onclick="sumarVictoria('${a.id}')"><i data-lucide="trophy" class="w-4 h-4"></i>Sumar +1 pelea ganada</button>
+      </div>` : ''}
     </div>
     <div class="space-y-4 min-w-0">
       <div class="grid grid-cols-2 gap-3">
@@ -537,7 +607,7 @@ function vistaAve(a) {
         <button class="btn danger" onclick="borrarAve('${a.id}')"><i data-lucide="trash-2" class="w-4 h-4"></i>Eliminar</button>
       </div>
       <div class="card p-4 lg:p-5"><h3 class="font-bold gold mb-2">Pedigrí (3 generaciones)</h3>${arbol(a)}</div>
-      <div class="card p-4 lg:p-5"><h3 class="font-bold gold mb-2">Sangre estimada (pedigrí)</h3>${window.sangreTxt(a).map(t => `<p class="mono text-sm">${E(t)}</p>`).join('')}</div>
+      <div class="card p-4 lg:p-5"><h3 class="font-bold gold mb-2">Sangre estimada (pedigrí)</h3>${sangreTxt(a).map(t => `<p class="mono text-sm">${E(t)}</p>`).join('')}</div>
       <div class="card p-4 lg:p-5"><h3 class="font-bold mb-2">Salud</h3>${sal.map(s => { const [c, t] = sem(s.proxima); return `<div class="flex justify-between gap-2 py-1 text-sm"><span>${E(s.tipo)}: ${E(s.nombre)} (<span class="mono">${s.fecha}</span>)</span><span class="${c} px-2 rounded shrink-0">${t}</span></div>`; }).join('') || '<p class="text-sm text-zinc-500">Sin registros.</p>'}</div>
       <div class="card p-4 lg:p-5"><h3 class="font-bold mb-2">Topes</h3>${tp.map(t => `<p class="mono text-sm">${t.fecha} · ${E(fmtPeso(t.libras))} · ${E(fmtTiempo(t.tiempo))} · ${E(t.resultado)}</p>`).join('') || '<p class="text-sm text-zinc-500">Sin topes.</p>'}</div>
     </div>
@@ -548,7 +618,8 @@ function nuevaAve() { if (!db.lic.activa && db.aves.length >= FREE) return paywa
 function editarAve(id) { formAve(ave(id)); }
 
 function formAve(a) {
-  a = a || {id:'',placa:'',nombre:'',sexo:'Gallo',color:'Giro',cresta:'Sierra',nac:'',estado:'En Cría/Levante',linea:'',padre:'',madre:'',foto:''};
+  a = a || {id:'',placa:'',nombre:'',sexo:'Gallo',color:'Giro',cresta:'Sierra',nac:'',estado:'En Cría/Levante',linea:'',jaula:'',padre:'',madre:'',foto:'',peleas:{jugadas:0,ganadas:0,tablas:0,perdidas:0}};
+  const r = recAve(a);
   fotoTmp = null;
   const dl = db.aves.filter(x => x.id !== a.id).map(x => `<option value="${x.id}">${E(x.placa)} ${E(x.nombre)}</option>`).join('');
   modal(`<h3 class="text-xl font-black mb-3">${a.id ? 'Editar' : 'Registrar'} ave</h3>
@@ -558,7 +629,7 @@ function formAve(a) {
     <div class="grid grid-cols-2 gap-2">
       <input id="f_placa" class="inp" placeholder="Placa / anillo" value="${E(a.placa)}">
       <input id="f_nombre" class="inp" placeholder="Nombre / apodo" value="${E(a.nombre)}">
-      <select id="f_sexo" class="inp">${opt(SEXO, a.sexo)}</select>
+      <select id="f_sexo" class="inp" onchange="toggleBloquePeleas()">${opt(SEXO, a.sexo)}</select>
       <select id="f_color" class="inp">${opt(COLOR, a.color)}</select>
       <select id="f_cresta" class="inp">${opt(CRESTA, a.cresta)}</select>
       <input id="f_nac" type="date" class="inp" value="${a.nac}">
@@ -566,12 +637,42 @@ function formAve(a) {
       <input id="f_linea" class="inp" placeholder="Línea (Hatch, Kelso…)" value="${E(a.linea)}">
       <input id="f_jaula" class="inp col-span-2" placeholder="Jaula / ubicación (ej. Jaula #12)" value="${E(a.jaula || '')}">
     </div>
+    <div id="bloque_peleas" class="rounded-2xl border border-white/10 bg-white/[0.03] p-3 space-y-2 ${/Gallo|Pollo/i.test(a.sexo) ? '' : 'hidden'}">
+      <div class="flex items-center justify-between">
+        <p class="text-xs font-bold uppercase tracking-wider gold">Peleas del gallo</p>
+        <button type="button" onclick="sumarVictoriaEnForm()" class="rounded-lg bg-green-700/90 hover:bg-green-600 px-2.5 py-1 text-xs font-bold text-white transition">+1 Ganada</button>
+      </div>
+      <div class="grid grid-cols-4 gap-2">
+        <div><label class="text-[10px] text-zinc-400">Jugadas</label><input id="f_p_jug" type="number" min="0" class="inp !py-2 !px-2.5 text-sm" value="${r.jugadas}"></div>
+        <div><label class="text-[10px] text-zinc-400">Ganadas</label><input id="f_p_gan" type="number" min="0" class="inp !py-2 !px-2.5 text-sm" value="${r.ganadas}"></div>
+        <div><label class="text-[10px] text-zinc-400">Tablas</label><input id="f_p_tab" type="number" min="0" class="inp !py-2 !px-2.5 text-sm" value="${r.tablas}"></div>
+        <div><label class="text-[10px] text-zinc-400">Perdidas</label><input id="f_p_per" type="number" min="0" class="inp !py-2 !px-2.5 text-sm" value="${r.perdidas}"></div>
+      </div>
+    </div>
     <input id="f_padre" list="dl" class="inp" placeholder="Padre: elige o escribe línea" value="${E(nom(a.padre))}">
     <input id="f_madre" list="dl" class="inp" placeholder="Madre: elige o escribe línea" value="${E(nom(a.madre))}">
     <datalist id="dl">${dl}</datalist>
+    <div id="consang"></div>
     <button class="btn w-full" onclick="guardarAve('${a.id}')">Guardar</button>
     <button class="w-full text-zinc-400" onclick="closeM()">Cancelar</button>
   </div>`);
+  ['f_padre', 'f_madre'].forEach(id => $(id).addEventListener('input', avisaConsang));
+  avisaConsang();
+}
+
+function toggleBloquePeleas() {
+  const s = $('f_sexo')?.value || '';
+  $('bloque_peleas')?.classList.toggle('hidden', !/Gallo|Pollo/i.test(s));
+}
+
+function sumarVictoriaEnForm() {
+  const gan = $('f_p_gan'), jug = $('f_p_jug'), tabIn = $('f_p_tab'), per = $('f_p_per');
+  if (!gan || !jug) return;
+  const nGan = Math.max(0, Number(gan.value) || 0) + 1;
+  const otros = (Number(tabIn?.value) || 0) + (Number(per?.value) || 0);
+  const nJug = Math.max(nGan + otros, (Number(jug.value) || 0) + 1);
+  gan.value = nGan;
+  jug.value = nJug;
 }
 
 function comprimir(file) {
@@ -602,11 +703,18 @@ function guardarAve(id) {
   if (!placa) return toast('⚠️ La placa es obligatoria');
   if (db.aves.some(a => a.placa.toLowerCase() === placa.toLowerCase() && a.id !== id)) return toast('⚠️ Esa placa ya existe');
   const res = x => { const f = db.aves.find(z => z.id === x || z.placa === x); return f ? f.id : x; };
-  const data = {placa, nombre: v('nombre') || placa, sexo: v('sexo'), color: v('color'), cresta: v('cresta'), nac: v('nac'), estado: v('estado'), linea: v('linea'), jaula: v('jaula'), padre: res(v('padre')), madre: res(v('madre'))};
+  const gan = Math.max(0, Number($('f_p_gan')?.value) || 0);
+  const tabP = Math.max(0, Number($('f_p_tab')?.value) || 0);
+  const per = Math.max(0, Number($('f_p_per')?.value) || 0);
+  const jugIn = Math.max(0, Number($('f_p_jug')?.value) || 0);
+  const peleas = {jugadas: Math.max(jugIn, gan + tabP + per), ganadas: gan, tablas: tabP, perdidas: per};
+
+  const data = {placa, nombre: v('nombre') || placa, sexo: v('sexo'), color: v('color'), cresta: v('cresta'), nac: v('nac'), estado: v('estado'), linea: v('linea'), jaula: v('jaula'), padre: res(v('padre')), madre: res(v('madre')), peleas};
   if (id) { const a = ave(id); Object.assign(a, data); if (fotoTmp) a.foto = fotoTmp; }
   else db.aves.push({id: 'a' + Date.now(), ...data, foto: fotoTmp || IMG('🐓'), notas: ''});
   save(); closeM(); toast('✅ Guardado'); render();
 }
+
 function borrarAve(id) {
   if (!confirm('¿Eliminar esta ave?')) return;
   db.aves = db.aves.filter(a => a.id !== id);
@@ -696,15 +804,21 @@ function miTrabaHTML() {
   <div class="card p-4 grid gap-3">
     <button class="btn" onclick="exportar()">⬇️ Exportar respaldo JSON</button>
     <label class="btn cursor-pointer">⬆️ Importar respaldo<input type="file" accept="application/json" class="hidden" onchange="importar(this)"></label>
+    <button class="btn wa" onclick="backupWA()">📲 Enviar copia de seguridad a mi WhatsApp</button>
   </div>
   <button class="w-full text-red-400 text-sm lg:self-center" onclick="if(confirm('¿Borrar todos los datos?')){localStorage.removeItem(KEY);location.reload()}">Restablecer datos</button>
   </div>`;
 }
-function exportar() {
+
+function exportarRaw() {
   const b = new Blob([JSON.stringify(db, null, 2)], {type: 'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(b); a.download = `traberos-rd-${hoy()}.json`; a.click();
   toast('💾 Respaldo listo');
+}
+function exportar() {
+  if (!db.lic.activa) return paywall();
+  exportarRaw();
 }
 function importar(inp) {
   const r = new FileReader();
@@ -712,10 +826,17 @@ function importar(inp) {
     try {
       const d = JSON.parse(r.result);
       if (!Array.isArray(d.aves)) throw new Error();
+      d.aves.forEach(a => { a.peleas = recAve(a); });
       db = d; save(); toast('✅ Datos importados'); render();
     } catch { toast('❌ Archivo no válido'); }
   };
   r.readAsText(inp.files[0]);
+}
+function backupWA() {
+  if (!db.lic.activa) return paywall();
+  exportarRaw();
+  setTimeout(() => window.open('https://wa.me/?text=' + encodeURIComponent(
+    'Copia de seguridad de Traberos RD. Adjunta el archivo que acaba de descargarse y envíatelo a ti mismo.'), '_blank'), 600);
 }
 
 // Licencias: verificación local (para producción, valida en un servidor/backend).
@@ -740,169 +861,161 @@ function activar() {
   save(); closeM(); toast('🎉 ¡Traberos RD Ilimitado activado!'); render();
 }
 
-(() => {
-  const pro = () => db.lic.activa;
-  const W = 900, H = 1200;
+// Pedigrí, consanguinidad, certificado y descarga de foto
+const descargar = (blob, nombre) => {
+  const u = URL.createObjectURL(blob);
+  const l = document.createElement('a');
+  l.href = u; l.download = nombre; l.click();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+};
+async function descargarFoto(id) {
+  const a = ave(id);
+  const blob = await (await fetch(a.foto)).blob();
+  const ext = blob.type.includes('svg') ? 'svg' : blob.type.includes('png') ? 'png' : 'jpg';
+  descargar(blob, `${a.placa.replace(/[^\w-]/g, '_')}.${ext}`);
+  toast('📷 Foto descargada');
+}
 
-  if (localStorage.getItem('trabapro_sol') === '1') document.documentElement.classList.add('sol');
+const mezcla = (p, m) => {
+  const c = {};
+  for (const k in p) c[k] = (c[k] || 0) + p[k] / 2;
+  for (const k in m) c[k] = (c[k] || 0) + m[k] / 2;
+  return c;
+};
+const comp = (v, d) => {
+  if (!v) return {'Sin registrar': 1};
+  const x = ave(v);
+  if (!x) return {[v]: 1};
+  if (d === 0 || (!x.padre && !x.madre)) return {[x.linea || 'Sin línea']: 1};
+  return mezcla(comp(x.padre, d - 1), comp(x.madre, d - 1));
+};
+const sangre = a => mezcla(comp(a.padre, 1), comp(a.madre, 1));
+const sangreTxt = a => Object.entries(sangre(a))
+  .sort((x, y) => y[1] - x[1]).slice(0, 4)
+  .map(([k, v]) => `${k} ${Math.round(v * 100)}%`);
 
-  const descargar = (blob, nombre) => {
-    const u = URL.createObjectURL(blob);
-    const l = document.createElement('a');
-    l.href = u; l.download = nombre; l.click();
-    setTimeout(() => URL.revokeObjectURL(u), 4000);
-  };
-  window.descargarFoto = async id => {
-    const a = ave(id);
-    const blob = await (await fetch(a.foto)).blob();
-    const ext = blob.type.includes('svg') ? 'svg' : blob.type.includes('png') ? 'png' : 'jpg';
-    descargar(blob, `${a.placa.replace(/[^\w-]/g, '_')}.${ext}`);
-    toast('📷 Foto descargada');
-  };
-
-  const mezcla = (p, m) => {
-    const c = {};
-    for (const k in p) c[k] = (c[k] || 0) + p[k] / 2;
-    for (const k in m) c[k] = (c[k] || 0) + m[k] / 2;
-    return c;
-  };
-  const comp = (v, d) => {
-    if (!v) return {'Sin registrar': 1};
-    const x = ave(v);
-    if (!x) return {[v]: 1};
-    if (d === 0 || (!x.padre && !x.madre)) return {[x.linea || 'Sin línea']: 1};
-    return mezcla(comp(x.padre, d - 1), comp(x.madre, d - 1));
-  };
-  const sangre = a => mezcla(comp(a.padre, 1), comp(a.madre, 1));
-  const sangreTxt = a => Object.entries(sangre(a))
-    .sort((x, y) => y[1] - x[1]).slice(0, 4)
-    .map(([k, v]) => `${k} ${Math.round(v * 100)}%`);
-
-  window.sangreTxt = sangreTxt;
-
-  const resolver = v => { const f = db.aves.find(z => z.id === v || z.placa === v); return f ? f.id : ''; };
-  const linaje = id => {
-    const x = id && ave(id);
-    if (!x) return [];
-    const s = [x.id];
-    [x.padre, x.madre].forEach(p => {
-      const y = p && ave(p);
-      if (!y) return;
-      s.push(y.id);
-      [y.padre, y.madre].forEach(q => { if (q && ave(q)) s.push(ave(q).id); });
-    });
-    return s;
-  };
-  const avisaConsang = () => {
-    const pa = resolver($('f_padre').value.trim()), ma = resolver($('f_madre').value.trim());
-    const lm = linaje(ma);
-    const comunes = linaje(pa).filter(i => lm.includes(i));
-    let box = $('consang');
-    if (!box) { box = document.createElement('div'); box.id = 'consang'; $('f_madre').after(box); }
-    box.innerHTML = comunes.length
-      ? `<div class="rounded-xl bg-yellow-400 text-black font-bold p-3 text-sm">⚠️ Alerta de Consanguinidad: Ejemplares emparentados (${comunes.map(nom).map(E).join(', ')})</div>`
-      : '';
-  };
-  const formOriginal = formAve;
-  formAve = function (a) {
-    formOriginal(a);
-    ['f_padre', 'f_madre'].forEach(id => $(id).addEventListener('input', avisaConsang));
-    avisaConsang();
-  };
-
-  const cargar = src => new Promise(res => {
-    const im = new Image();
-    im.onload = () => res(im);
-    im.onerror = () => res(null);
-    im.src = src;
+const resolver = v => { const f = db.aves.find(z => z.id === v || z.placa === v); return f ? f.id : ''; };
+const linaje = id => {
+  const x = id && ave(id);
+  if (!x) return [];
+  const s = [x.id];
+  [x.padre, x.madre].forEach(p => {
+    const y = p && ave(p);
+    if (!y) return;
+    s.push(y.id);
+    [y.padre, y.madre].forEach(q => { if (q && ave(q)) s.push(ave(q).id); });
   });
-  async function dibujar(a, marca) {
-    const cv = document.createElement('canvas');
-    cv.width = W; cv.height = H;
-    const g = cv.getContext('2d');
-    const bg = g.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#15151a'); bg.addColorStop(1, '#0a0a0c');
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#d4af37'; g.lineWidth = 8; g.strokeRect(30, 30, 840, 1140);
-    g.strokeStyle = '#7f1d1d'; g.lineWidth = 3; g.strokeRect(50, 50, 800, 1100);
+  return s;
+};
+function avisaConsang() {
+  const pa = resolver($('f_padre')?.value.trim() || ''), ma = resolver($('f_madre')?.value.trim() || '');
+  const lm = linaje(ma);
+  const comunes = linaje(pa).filter(i => lm.includes(i));
+  const box = $('consang');
+  if (!box) return;
+  box.innerHTML = comunes.length
+    ? `<div class="rounded-xl bg-yellow-400 text-black font-bold p-3 text-sm">⚠️ Alerta de Consanguinidad: Ejemplares emparentados (${comunes.map(nom).map(E).join(', ')})</div>`
+    : '';
+}
 
+const cargar = src => new Promise(res => {
+  const im = new Image();
+  im.onload = () => res(im);
+  im.onerror = () => res(null);
+  im.src = src;
+});
+
+async function dibujarCert(a, marca) {
+  const W = 900, H = 1200;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#15151a'); bg.addColorStop(1, '#0a0a0c');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#d4af37'; g.lineWidth = 8; g.strokeRect(30, 30, 840, 1140);
+  g.strokeStyle = '#7f1d1d'; g.lineWidth = 3; g.strokeRect(50, 50, 800, 1100);
+
+  g.textAlign = 'center';
+  g.fillStyle = '#d4af37';
+  g.font = 'bold 30px sans-serif'; g.fillText((db.traba || 'Mi Traba').toUpperCase(), 450, 110, 740);
+  g.font = 'bold 56px serif'; g.fillText('CERTIFICADO DE CASTA', 450, 185, 740);
+
+  const im = await cargar(a.foto);
+  g.save(); g.beginPath(); g.arc(450, 340, 120, 0, Math.PI * 2); g.clip();
+  if (im) g.drawImage(im, 330, 220, 240, 240);
+  else { g.fillStyle = '#2a2a2f'; g.fillRect(330, 220, 240, 240); }
+  g.restore();
+  g.beginPath(); g.arc(450, 340, 120, 0, Math.PI * 2);
+  g.strokeStyle = '#d4af37'; g.lineWidth = 6; g.stroke();
+
+  g.fillStyle = '#f4f4f5'; g.font = 'bold 54px sans-serif'; g.fillText(a.nombre, 450, 515, 740);
+  g.font = '28px sans-serif'; g.fillStyle = '#a1a1aa';
+  const r = recAve(a);
+  g.fillText(`Placa ${a.placa} · ${a.sexo} · ${a.color} · ${a.cresta}`, 450, 560, 740);
+  g.fillText(`Edad: ${edad(a.nac)} · Línea: ${a.linea || '—'} · Peleas: ${r.ganadas}G/${r.jugadas}P`, 450, 600, 740);
+
+  const caja = (x, y, v, dorado) => {
+    const x0 = v && ave(v);
+    const t1 = x0 ? x0.nombre : (v || '—');
+    const t2 = x0 ? x0.placa : (v ? 'externo' : '');
+    g.fillStyle = '#1f1f24'; g.fillRect(x, y, 200, 64);
+    g.strokeStyle = dorado ? '#d4af37' : '#3f3f46'; g.lineWidth = 2; g.strokeRect(x, y, 200, 64);
     g.textAlign = 'center';
-    g.fillStyle = '#d4af37';
-    g.font = 'bold 30px sans-serif'; g.fillText((db.traba || 'Mi Traba').toUpperCase(), 450, 110);
-    g.font = 'bold 56px serif'; g.fillText('CERTIFICADO DE CASTA', 450, 185);
-
-    const im = await cargar(a.foto);
-    g.save(); g.beginPath(); g.arc(450, 340, 120, 0, Math.PI * 2); g.clip();
-    if (im) g.drawImage(im, 330, 220, 240, 240);
-    else { g.fillStyle = '#2a2a2f'; g.fillRect(330, 220, 240, 240); }
-    g.restore();
-    g.beginPath(); g.arc(450, 340, 120, 0, Math.PI * 2);
-    g.strokeStyle = '#d4af37'; g.lineWidth = 6; g.stroke();
-
-    g.fillStyle = '#f4f4f5'; g.font = 'bold 54px sans-serif'; g.fillText(a.nombre, 450, 515, 740);
-    g.font = '28px sans-serif'; g.fillStyle = '#a1a1aa';
-    g.fillText(`Placa ${a.placa} · ${a.sexo} · ${a.color} · ${a.cresta}`, 450, 560, 740);
-    g.fillText(`Edad: ${edad(a.nac)} · Línea: ${a.linea || '—'}`, 450, 600, 740);
-
-    const caja = (x, y, v, dorado) => {
-      const x0 = v && ave(v);
-      const t1 = x0 ? x0.nombre : (v || '—');
-      const t2 = x0 ? x0.placa : (v ? 'externo' : '');
-      g.fillStyle = '#1f1f24'; g.fillRect(x, y, 200, 64);
-      g.strokeStyle = dorado ? '#d4af37' : '#3f3f46'; g.lineWidth = 2; g.strokeRect(x, y, 200, 64);
-      g.textAlign = 'center';
-      g.fillStyle = '#f4f4f5'; g.font = 'bold 22px sans-serif'; g.fillText(t1.slice(0, 16), x + 100, y + 28, 180);
-      g.fillStyle = '#a1a1aa'; g.font = '18px sans-serif'; g.fillText(t2.slice(0, 24), x + 100, y + 52, 180);
-    };
-    const P = ave(a.padre), M = ave(a.madre);
-    g.fillStyle = '#d4af37'; g.font = 'bold 24px sans-serif'; g.textAlign = 'center';
-    g.fillText('Abuelos', 170, 625); g.fillText('Padres', 400, 625); g.fillText('Ejemplar', 630, 625);
-    caja(70, 640, P?.padre); caja(70, 720, P?.madre); caja(70, 800, M?.padre); caja(70, 880, M?.madre);
-    caja(300, 680, a.padre); caja(300, 840, a.madre);
-    caja(530, 760, a.id, true);
-
-    g.fillStyle = '#d4af37'; g.font = 'bold 28px sans-serif'; g.textAlign = 'center';
-    g.fillText('Sangre estimada (pedigrí)', 450, 985);
-    g.fillStyle = '#f4f4f5'; g.font = '24px sans-serif';
-    sangreTxt(a).forEach((t, i) => g.fillText(t, 450, 1020 + i * 30, 740));
-
-    const folio = `CC-${chk(a.id + a.placa)}${chk(a.placa + hoy())}`;
-    g.beginPath(); g.arc(150, 1090, 46, 0, Math.PI * 2); g.fillStyle = '#d4af37'; g.fill();
-    g.beginPath(); g.arc(150, 1090, 38, 0, Math.PI * 2); g.strokeStyle = '#8a6d00'; g.lineWidth = 3; g.stroke();
-    g.fillStyle = '#0a0a0c'; g.font = 'bold 12px sans-serif';
-    g.fillText('AUTÉNTICO', 150, 1086); g.fillText('TRABEROS RD', 150, 1104);
-    g.textAlign = 'right'; g.fillStyle = '#a1a1aa'; g.font = '22px sans-serif';
-    g.fillText(`Folio: ${folio}`, 820, 1088);
-    g.fillText(`Emitido: ${hoy()}`, 820, 1120);
-
-    if (marca) {
-      g.save();
-      g.globalAlpha = 0.22; g.fillStyle = '#d4af37'; g.font = 'bold 58px sans-serif';
-      g.textAlign = 'center'; g.translate(450, 600); g.rotate(-Math.PI / 6);
-      g.fillText('VISTA PREVIA', 0, 0); g.fillText('ACTIVA TRABEROS RD PRO', 0, 85);
-      g.restore();
-    }
-    return cv;
-  }
-
-  let lastCv = null, lastName = '';
-  window.certificado = async id => {
-    const a = ave(id);
-    if (!a) return;
-    const cv = await dibujar(a, !pro());
-    lastCv = cv;
-    lastName = `certificado-${a.placa.replace(/[^\w-]/g, '_')}.png`;
-    modal(`<h3 class="text-xl font-black gold mb-2">Certificado de Casta</h3>
-      <div id="cert"></div>
-      ${pro()
-        ? `<button class="btn w-full mt-3" onclick="compartir()">⬇️ Descargar / 📲 Compartir por WhatsApp</button>`
-        : `<p class="text-sm text-zinc-400 my-2">Vista previa con marca de agua. El plan Free no descarga certificados.</p>
-           <button class="btn w-full" onclick="closeM();paywall()">Activar Traberos RD ($10/mes)</button>`}
-      <button class="w-full text-zinc-400 mt-2" onclick="closeM()">Cerrar</button>`);
-    cv.className = 'w-full rounded-xl';
-    $('cert').appendChild(cv);
+    g.fillStyle = '#f4f4f5'; g.font = 'bold 22px sans-serif'; g.fillText(t1.slice(0, 16), x + 100, y + 28, 180);
+    g.fillStyle = '#a1a1aa'; g.font = '18px sans-serif'; g.fillText(t2.slice(0, 24), x + 100, y + 52, 180);
   };
-  window.compartir = () => lastCv.toBlob(async blob => {
+  const P = ave(a.padre), M = ave(a.madre);
+  g.fillStyle = '#d4af37'; g.font = 'bold 24px sans-serif'; g.textAlign = 'center';
+  g.fillText('Abuelos', 170, 625); g.fillText('Padres', 400, 625); g.fillText('Ejemplar', 630, 625);
+  caja(70, 640, P?.padre); caja(70, 720, P?.madre); caja(70, 800, M?.padre); caja(70, 880, M?.madre);
+  caja(300, 680, a.padre); caja(300, 840, a.madre);
+  caja(530, 760, a.id, true);
+
+  g.fillStyle = '#d4af37'; g.font = 'bold 28px sans-serif'; g.textAlign = 'center';
+  g.fillText('Sangre estimada (pedigrí)', 450, 985);
+  g.fillStyle = '#f4f4f5'; g.font = '24px sans-serif';
+  sangreTxt(a).forEach((t, i) => g.fillText(t, 450, 1020 + i * 30, 740));
+
+  const folio = `CC-${chk(a.id + a.placa)}${chk(a.placa + hoy())}`;
+  g.beginPath(); g.arc(150, 1090, 46, 0, Math.PI * 2); g.fillStyle = '#d4af37'; g.fill();
+  g.beginPath(); g.arc(150, 1090, 38, 0, Math.PI * 2); g.strokeStyle = '#8a6d00'; g.lineWidth = 3; g.stroke();
+  g.fillStyle = '#0a0a0c'; g.font = 'bold 12px sans-serif';
+  g.fillText('AUTÉNTICO', 150, 1086); g.fillText('TRABEROS RD', 150, 1104);
+  g.textAlign = 'right'; g.fillStyle = '#a1a1aa'; g.font = '22px sans-serif';
+  g.fillText(`Folio: ${folio}`, 820, 1088);
+  g.fillText(`Emitido: ${hoy()}`, 820, 1120);
+
+  if (marca) {
+    g.save();
+    g.globalAlpha = 0.22; g.fillStyle = '#d4af37'; g.font = 'bold 58px sans-serif';
+    g.textAlign = 'center'; g.translate(450, 600); g.rotate(-Math.PI / 6);
+    g.fillText('VISTA PREVIA', 0, 0); g.fillText('ACTIVA TRABEROS RD PRO', 0, 85);
+    g.restore();
+  }
+  return cv;
+}
+
+let lastCv = null, lastName = '';
+async function certificado(id) {
+  const a = ave(id);
+  if (!a) return;
+  const cv = await dibujarCert(a, !db.lic.activa);
+  lastCv = cv;
+  lastName = `certificado-${a.placa.replace(/[^\w-]/g, '_')}.png`;
+  modal(`<h3 class="text-xl font-black gold mb-2">Certificado de Casta</h3>
+    <div id="cert"></div>
+    ${db.lic.activa
+      ? `<button class="btn w-full mt-3" onclick="compartir()">⬇️ Descargar / 📲 Compartir por WhatsApp</button>`
+      : `<p class="text-sm text-zinc-400 my-2">Vista previa con marca de agua. El plan Free no descarga certificados.</p>
+         <button class="btn w-full" onclick="closeM();paywall()">Activar Traberos RD ($10/mes)</button>`}
+    <button class="w-full text-zinc-400 mt-2" onclick="closeM()">Cerrar</button>`);
+  cv.className = 'w-full rounded-xl';
+  $('cert').appendChild(cv);
+}
+function compartir() {
+  if (!lastCv) return;
+  lastCv.toBlob(async blob => {
     const file = new File([blob], lastName, {type: 'image/png'});
     if (navigator.canShare && navigator.canShare({files: [file]})) {
       try { await navigator.share({files: [file], title: 'Certificado de casta'}); return; }
@@ -912,24 +1025,18 @@ function activar() {
     toast('💾 Descargado. Adjúntalo en WhatsApp');
     window.open('https://wa.me/?text=' + encodeURIComponent('Te comparto el certificado de casta de mi ejemplar.'), '_blank');
   }, 'image/png');
+}
 
-  const exportarOriginal = exportar;
-  exportar = () => (pro() ? exportarOriginal() : paywall());
+function toggleSol() {
+  const on = document.documentElement.classList.toggle('sol');
+  localStorage.setItem('trabapro_sol', on ? '1' : '0');
+}
+function toggleBusq() {
+  modoBusq = modoBusq === 'todo' ? 'jaula' : 'todo';
+  $('btnFiltro').textContent = modoBusq === 'todo' ? 'Todo' : 'Jaula';
+  render();
+}
 
-  const miOriginal = miTrabaHTML;
-  miTrabaHTML = () => miOriginal() + `
-    <button class="btn w-full wa" onclick="backupWA()">📲 Enviar copia de seguridad a mi WhatsApp</button>`;
-  window.backupWA = () => {
-    if (!pro()) return paywall();
-    exportar();
-    setTimeout(() => window.open('https://wa.me/?text=' + encodeURIComponent(
-      'Copia de seguridad de Traberos RD. Adjunta el archivo que acaba de descargarse y envíatelo a ti mismo.'), '_blank'), 600);
-  };
-})();
-
-let modoBusq = 'todo';
-window.toggleSol = () => { const on = document.documentElement.classList.toggle('sol'); localStorage.setItem('trabapro_sol', on ? '1' : '0'); };
-window.toggleBusq = () => { modoBusq = modoBusq === 'todo' ? 'jaula' : 'todo'; $('btnFiltro').textContent = modoBusq === 'todo' ? 'Todo' : 'Jaula'; render(); };
 const _render = render;
 render = function () {
   _render();
@@ -944,7 +1051,8 @@ render = function () {
   document.querySelectorAll('.planBadge').forEach(el => el.textContent = db.lic.activa ? 'TRABEROS RD ★' : `PLAN FREE · ${db.aves.length}/${FREE}`);
   if (window.lucide) lucide.createIcons();
 };
-window.marcarAplicada = id => {
+
+function marcarAplicada(id) {
   const s = db.salud.find(x => x.id === id);
   if (!s) return;
   modal(`<h3 class="text-lg font-black mb-1">${E(s.nombre)} aplicada</h3>
@@ -952,13 +1060,14 @@ window.marcarAplicada = id => {
     <input id="np" type="date" class="inp">
     <button class="btn w-full mt-3" onclick="confirmarAplicada('${id}')">Guardar</button>
     <button class="w-full text-zinc-400 mt-2" onclick="closeM()">Cancelar</button>`);
-};
-window.confirmarAplicada = id => {
+}
+function confirmarAplicada(id) {
   const s = db.salud.find(x => x.id === id);
   s.fecha = hoy(); s.proxima = $('np').value;
   save(); closeM(); toast('✅ Aplicación registrada'); render();
-};
+}
 
+if (localStorage.getItem('trabapro_sol') === '1') document.documentElement.classList.add('sol');
 go('home');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>

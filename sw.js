@@ -1,4 +1,4 @@
-const CACHE = 'trabapro-v2';
+const CACHE = 'traberos-rd-v2';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', event => {
@@ -49,7 +49,7 @@ self.addEventListener('fetch', event => {
           }
           return res;
         })
-        .catch(() => caches.match('./index.html'));
+        .catch(() => new Response('', { status: 503, statusText: 'Offline' }));
     })
   );
 });
