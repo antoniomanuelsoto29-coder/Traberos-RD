@@ -225,17 +225,26 @@ html.sol .side-btn:hover{background:#F1F5F9;color:#0F172A}
 html.sol .side-btn.side-active{background:linear-gradient(135deg,#DC2626,#991B1B);color:#fff}
 html.sol .fchip{background:#F1F5F9;border-color:#CBD5E1;color:#475569}
 html.sol .fchip.on{background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff;border-color:transparent}
+
+/* Sidebar compacto tipo barra de iconos */
+.sidebar-compact .logo-text{display:none!important}
+.sidebar-compact .side-btn{justify-content:center!important;padding:12px 6px!important;gap:4px!important;text-align:center}
+.sidebar-compact .side-btn span{display:none!important}
+.sidebar-compact .side-btn i[data-lucide]{margin:0 auto}
+.sidebar-compact .resumen-panel{display:none!important}
+@media (max-width:767.98px){#sidebar.sidebar-open{display:flex!important;width:260px!important;z-index:50}}
 </style>
 </head>
 <body class="bg-[#0D0D10] text-zinc-100 font-sans">
 <div class="app relative min-h-screen w-full">
 
-<aside id="sidebar" class="hidden md:flex fixed inset-y-0 left-0 z-40 w-[260px] flex-col overflow-y-auto bg-zinc-950 border-r border-white/10 px-4 py-6">
-  <div class="flex items-center gap-3 px-2">
-    <div class="w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center shadow-lg" style="background:linear-gradient(135deg,#DC2626,#991B1B)"><i data-lucide="bird" class="w-6 h-6 text-white"></i></div>
-    <div class="min-w-0">
-      <p class="f-display text-xl font-black leading-tight">Traberos <span class="text-red-500">RD</span></p>
-      <p id="tituloTrabaSide" class="text-xs text-zinc-400 truncate">Traba Demo</p>
+<aside id="sidebar" class="hidden md:flex fixed inset-y-0 left-0 z-40 flex-col overflow-y-auto bg-zinc-950 border-r border-white/10 transition-all duration-300 px-1 py-6 w-16 sidebar-compact">
+  <div class="flex items-center gap-2 px-1 mb-8">
+    <button onclick="toggleSidebar()" class="w-8 h-8 shrink-0 rounded-lg border border-white/10 bg-white/[0.03] flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/[0.08] transition" title="Menú">☰</button>
+    <div class="w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center shadow-lg" style="background:linear-gradient(135deg,#DC2626,#991B1B)"><i data-lucide="bird" class="w-5 h-5 text-white"></i></div>
+    <div class="min-w-0 logo-text">
+      <p class="f-display text-xs font-black leading-tight truncate">Traberos <span class="text-red-500">RD</span></p>
+      <p id="tituloTrabaSide" class="text-[10px] text-zinc-400 truncate">Traba Demo</p>
     </div>
   </div>
   <nav class="mt-8 flex flex-col gap-1.5">
@@ -251,7 +260,7 @@ html.sol .fchip.on{background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff
     <button data-t="cuido" onclick="go('cuido')" class="side-btn"><i data-lucide="heart" class="w-5 h-5 shrink-0"></i><span>Cuido</span></button>
     <button data-t="mi" onclick="go('mi')" class="side-btn"><i data-lucide="shield-check" class="w-5 h-5 shrink-0"></i><span>Mi Traba</span></button>
   </nav>
-  <div class="mt-auto rounded-2xl border border-white/10 bg-white/[0.03] p-3.5">
+  <div class="mt-auto resumen-panel rounded-2xl border border-white/10 bg-white/[0.03] p-3.5">
     <div class="flex items-center justify-between gap-2">
       <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">Resumen</span>
       <span class="planBadge badge-gold badge-plate">PLAN FREE</span>
@@ -262,7 +271,7 @@ html.sol .fchip.on{background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff
   </div>
 </aside>
 
-<div class="md:pl-[260px]">
+<div id="wrap" class="md:pl-[260px]">
 <header class="sticky top-0 z-20 px-4 md:px-6 pt-4 pb-3 bg-[#0D0D10]/85 backdrop-blur-md border-b border-white/10">
   <div class="w-full max-w-7xl mx-auto md:flex md:items-center md:gap-3">
     <div class="flex items-start justify-between gap-3 md:contents">
@@ -462,6 +471,14 @@ function limpiarPruebasManual() {
 }
 
 let tab = 'home', cur = null, fotoTmp = null, filtroEstado = 'Todos', modoBusq = 'todo';
+let sidebarCompacto = true;
+function toggleSidebar(){
+  const s=$('sidebar');
+  if(window.innerWidth<768){s.classList.toggle('sidebar-open');return;}
+  sidebarCompacto=!sidebarCompacto;
+  if(sidebarCompacto){s.classList.remove('w-[260px]');s.classList.add('w-16','sidebar-compact');s.style.width='56px';$('wrap').style.paddingLeft='56px';}
+  else{s.classList.remove('w-16','sidebar-compact');s.classList.add('w-[260px]');s.style.width='260px';$('wrap').style.paddingLeft='260px';}
+}
 
 const ave = id => db.aves.find(a => a.id === id);
 const nom = id => ave(id) ? ave(id).placa : id;
@@ -1022,10 +1039,10 @@ function comprimir(file) {
     r.onload = e => {
       const im = new Image();
       im.onload = () => {
-        const s = 320 / Math.max(im.width, im.height), c = document.createElement('canvas');
+        const s = 1024 / Math.max(im.width, im.height), c = document.createElement('canvas');
         c.width = im.width * s; c.height = im.height * s;
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        res(c.toDataURL('image/jpeg', 0.7));
+        res(c.toDataURL('image/jpeg', 0.85));
       };
       im.src = e.target.result;
     };
