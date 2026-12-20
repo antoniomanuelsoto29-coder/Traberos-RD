@@ -1,34 +1,51 @@
-const CACHE = 'traberos-rd-v4';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE = 'traberos-rd-v5';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+
+// Recursos externos necesarios para que la app funcione sin conexión
+const CDN_ASSETS = [
+  'https://cdn.tailwindcss.com',
+  'https://unpkg.com/lucide@0.460.0',
+  'https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap'
+];
+const CDN_HOSTS = ['cdn.tailwindcss.com', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+
+async function precargar(cache) {
+  await cache.addAll(ASSETS);
+  // Los CDN pueden responder "opaque" (sin cabeceras CORS): se guardan igual
+  await Promise.all(CDN_ASSETS.map(async url => {
+    try {
+      const res = await fetch(url, { mode: 'no-cors' });
+      await cache.put(url, res);
+    } catch (_) { /* sin conexión en la instalación: se cachea en la siguiente visita */ }
+  }));
+}
 
 self.addEventListener('install', event => {
-  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(ASSETS))
+    caches.open(CACHE).then(precargar).then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(
-        keys.filter(key => key !== CACHE).map(key => caches.delete(key))
-      ))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
+  const req = event.request;
+  if (req.method !== 'GET') return;
 
-  // Para navegación / HTML: intenta red primero y cae a caché si no hay conexión
-  if (event.request.mode === 'navigate') {
+  // Navegación: red primero, caché si no hay conexión
+  if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request)
+      fetch(req)
         .then(res => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE).then(cache => cache.put('./index.html', copy));
+          if (res.ok) {
+            const copia = res.clone();
+            event.waitUntil(caches.open(CACHE).then(c => c.put('./index.html', copia)));
           }
           return res;
         })
@@ -37,19 +54,22 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Para recursos estáticos: caché primero, luego red y guarda solo respuestas 200
+  const url = new URL(req.url);
+  const esPropio = url.origin === self.location.origin;
+  const esCDN = CDN_HOSTS.includes(url.hostname);
+  if (!esPropio && !esCDN) return;
+
+  // Estáticos: caché primero, luego red (guarda 200 y respuestas opacas de CDN)
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then(res => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE).then(cache => cache.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => new Response('', { status: 503, statusText: 'Offline' }));
-    })
+    caches.match(req).then(cached => cached || fetch(req)
+      .then(res => {
+        if (res.ok || res.type === 'opaque') {
+          const copia = res.clone();
+          event.waitUntil(caches.open(CACHE).then(c => c.put(req, copia)));
+        }
+        return res;
+      })
+      .catch(() => new Response('', { status: 503, statusText: 'Offline' }))
+    )
   );
 });

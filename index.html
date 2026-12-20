@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://unpkg.com/lucide@0.460.0"></script>
 <style>
 :root{--font-display:'Cinzel',Georgia,serif;--font-ui:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 body{font-family:var(--font-ui);-webkit-tap-highlight-color:transparent;overflow-x:hidden}
@@ -267,6 +267,7 @@ table.prog-table tr:hover td{background:rgba(255,255,255,.03)}
 .btn-accion-sm:hover{background:rgba(255,255,255,.08);border-color:rgba(245,158,11,.35);color:#fff}
 .btn-accion-sm.primary{background:linear-gradient(135deg,#DC2626,#991B1B);color:#fff;border-color:rgba(255,255,255,.2)}
 .btn-accion-sm.primary:hover{box-shadow:0 8px 20px rgba(220,38,38,.28)}
+.time-btn.active{background:linear-gradient(135deg,#DC2626,#991B1B);color:#fff;border-color:rgba(255,255,255,.2)}
 
 .empty-cronograma{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 10px;color:#A1A1AA}
 .empty-cronograma i[data-lucide]{font-size:48px;margin-bottom:12px;color:#475569}
@@ -293,6 +294,8 @@ table.prog-table tr:hover td{background:rgba(255,255,255,.03)}
     <button data-t="topes" onclick="go('topes')" class="side-btn"><i data-lucide="trophy" class="w-5 h-5 shrink-0"></i><span>Topes</span></button>
     <button data-t="listos" onclick="go('listos')" class="side-btn"><i data-lucide="award" class="w-5 h-5 shrink-0"></i><span>Listos</span></button>
     <button data-t="cronograma" onclick="go('cronograma')" class="side-btn"><i data-lucide="calendar" class="w-5 h-5 shrink-0"></i><span>Cronograma</span></button>
+    <button data-t="registro" onclick="go('registro')" class="side-btn"><i data-lucide="clipboard-list" class="w-5 h-5 shrink-0"></i><span>Registro</span></button>
+    <button data-t="casta" onclick="go('casta')" class="side-btn"><i data-lucide="egg" class="w-5 h-5 shrink-0"></i><span>Casta</span></button>
     <button data-t="categorias" onclick="go('categorias')" class="side-btn"><i data-lucide="filter" class="w-5 h-5 shrink-0"></i><span>Categorías</span></button>
     <button data-t="cuido" onclick="go('cuido')" class="side-btn"><i data-lucide="heart" class="w-5 h-5 shrink-0"></i><span>Cuido</span></button>
     <button data-t="mi" onclick="go('mi')" class="side-btn"><i data-lucide="shield-check" class="w-5 h-5 shrink-0"></i><span>Mi Traba</span></button>
@@ -362,6 +365,8 @@ table.prog-table tr:hover td{background:rgba(255,255,255,.03)}
     <button data-t="topes" onclick="go('topes')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="trophy" class="w-5 h-5"></i>Topes</button>
     <button data-t="listos" onclick="go('listos')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="award" class="w-5 h-5"></i>Listos</button>
     <button data-t="cronograma" onclick="go('cronograma')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="calendar" class="w-5 h-5"></i>Crono</button>
+    <button data-t="registro" onclick="go('registro')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="clipboard-list" class="w-5 h-5"></i>Registro</button>
+    <button data-t="casta" onclick="go('casta')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="egg" class="w-5 h-5"></i>Casta</button>
     <button data-t="categorias" onclick="go('categorias')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="filter" class="w-5 h-5"></i>Categorías</button>
     <button data-t="cuido" onclick="go('cuido')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="heart" class="w-5 h-5"></i>Cuido</button>
     <button data-t="mi" onclick="go('mi')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="shield-check" class="w-5 h-5"></i>Mi Traba</button>
@@ -374,7 +379,9 @@ table.prog-table tr:hover td{background:rgba(255,255,255,.03)}
 <script>
 const $ = id => document.getElementById(id);
 const E = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KEY = 'TRABEROSRD_v1', FREE = 10, SECRET = 'CAMBIA-ESTA-CLAVE-ANTES-DE-VENDER';
+const KEY = 'TRABEROSRD_v1', FREE = 10;
+// CAMBIA ESTA CLAVE por una privada antes de generar códigos. No la compartas.
+const SECRET = 'X40zW5-ZpOdmRFZBlwy8C9zqvYPL0ig2';
 const WA_ADMIN = '18093775578'; // Cambia por tu número de WhatsApp (código de país + número)
 const SEXO = ['Gallo','Pollo','Gallina','Polla'];
 const COLOR = ['Giro','Indio','Cenizo','Canelo','Pinto','Blanco','Negro','Gallino','Papujo','Jabao'];
@@ -383,7 +390,8 @@ const ESTADO = ['En Cría/Levante','En Cuido','Disponible/Listo','Padrote','Gall
 const TIPOS_TRAQ = ['General','Cardio / resistencia','Patas y fuerza','Alas','Cuello y ataque'];
 const CLIMAS = ['Soleado','Parcial','Nublado'];
 const IMG = t => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#2a2a2f"/><text x="100" y="128" font-size="90" text-anchor="middle">${t}</text></svg>`);
-const hoy = () => new Date().toISOString().slice(0, 10);
+const fechaLocal = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const hoy = () => fechaLocal(new Date());
 const fmt = n => 'RD$ ' + Number(n).toLocaleString('es-DO');
 
 function normalizarPeleas(p) {
@@ -461,7 +469,21 @@ function seed() {
   };
 }
 
-let db = JSON.parse(localStorage.getItem(KEY) || 'null') || seed();
+function cargarDB() {
+  const raw = localStorage.getItem(KEY);
+  if (!raw) return seed();
+  try {
+    const data = JSON.parse(raw);
+    if (data && typeof data === 'object') return data;
+    throw new Error('formato inválido');
+  } catch (e) {
+    // No sobrescribir datos dañados sin antes guardarlos aparte
+    localStorage.setItem(KEY + '_respaldo_dañado', raw);
+    console.error('Datos corruptos; respaldados en ' + KEY + '_respaldo_dañado', e);
+    return seed();
+  }
+}
+let db = cargarDB();
 if (Array.isArray(db.aves)) db.aves.forEach(a => { a.peleas = recAve(a); });
 db.traqueos ||= [];
 db.sol ||= [];
@@ -469,7 +491,17 @@ db.actividad ||= [];
 db.salud ||= [];
 db.topes ||= [];
 db.planesSemanales ||= [];
-const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+db.casta ||= [];
+const save = () => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db));
+    return true;
+  } catch (e) {
+    console.error('No se pudo guardar', e);
+    if (typeof toast === 'function') toast('⚠️ Sin espacio para guardar. Quita fotos grandes o exporta un respaldo.', 'err');
+    return false;
+  }
+};
 
 const PRUEBAS_FLAG = 'trabapro_limpio_pruebas_v1';
 const DEMO_BIRD_IDS = new Set(['a1', 'g1', 'a2', 'a3', 'c1']);
@@ -529,6 +561,7 @@ function toggleSidebar(){
 
 const ave = id => db.aves.find(a => a.id === id);
 const nom = id => ave(id) ? ave(id).placa : id;
+function nm(a){ if(!a) return '—'; const n = (a.nombre||'').trim(); if(!n || n === a.placa) return a.placa + (a.color ? ' ' + a.color : ''); return n; }
 const edad = n => { if (!n) return '—'; const m = Math.floor((Date.now() - new Date(n)) / 2629800000); return m >= 12 ? `${Math.floor(m/12)} a ${m%12} m` : `${m} meses`; };
 const dias = p => (new Date(p) - new Date(hoy())) / 864e5;
 const sem = p => { if (!p) return ['bg-green-700','Al día']; const d = dias(p); return d < 0 ? ['bg-red-700','Vencida'] : d <= 7 ? ['bg-yellow-600','Vence pronto'] : ['bg-green-700','Al día']; };
@@ -549,8 +582,8 @@ const ESTADO_DOT = {'Padrote':'#F59E0B','Gallina Madre':'#E0654A','En Cuido':'#E
 const btnSubirFoto = a => `<button type="button" onclick="event.stopPropagation();editarAve('${a.id}')" class="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2.5 py-1.5 text-[11px] font-bold text-zinc-100 opacity-0 backdrop-blur transition hover:bg-black/85 focus:opacity-100 group-hover:opacity-100"><i data-lucide="upload" class="w-3.5 h-3.5"></i>Subir foto</button>`;
 
 function fotoHTML(a, aspect = 'aspect-[16/10]', chips = true) {
-  if (esFotoReal(a)) return `<div class="relative overflow-hidden ${aspect}"><img src="${a.foto}" alt="${E(a.nombre || a.placa)}" class="absolute inset-0 h-full w-full object-cover object-center group-hover:scale-105 transition duration-300"></div>`;
-  return `<div class="relative overflow-hidden ${aspect}" style="background:radial-gradient(circle at 50% 30%, rgba(220,38,38,.26), transparent 58%), linear-gradient(160deg,#202026 0%,#101013 100%)" role="img" aria-label="Sin foto de ${E(a.nombre || a.placa)}">
+  if (esFotoReal(a)) return `<div class="relative overflow-hidden ${aspect}"><img src="${a.foto}" alt="${E(nm(a))}" class="absolute inset-0 h-full w-full object-cover object-center group-hover:scale-105 transition duration-300"></div>`;
+  return `<div class="relative overflow-hidden ${aspect}" style="background:radial-gradient(circle at 50% 30%, rgba(220,38,38,.26), transparent 58%), linear-gradient(160deg,#202026 0%,#101013 100%)" role="img" aria-label="Sin foto de ${E(nm(a))}">
     <div class="absolute inset-0 opacity-40" style="background-image:radial-gradient(rgba(255,255,255,.18) 1px,transparent 1px);background-size:16px 16px"></div>
     <div class="absolute inset-0 grid place-items-center">
       <div class="relative grid h-24 w-24 place-items-center rounded-[1.75rem] border border-white/15 bg-zinc-900/75 shadow-2xl backdrop-blur-sm">
@@ -630,7 +663,7 @@ function editarRecordModal(id) {
   const a = ave(id);
   if (!a) return;
   const r = recAve(a);
-  modal(`<h3 class="text-xl font-black gold mb-1">Editar peleas · ${E(a.nombre)}</h3>
+  modal(`<h3 class="text-xl font-black gold mb-1">Editar peleas · ${E(nm(a))}</h3>
   <p class="text-xs text-zinc-400 mb-3">Placa ${E(a.placa)} · Ajusta el historial de peleas del ejemplar.</p>
   <div class="grid grid-cols-2 gap-3">
     <div><label class="text-xs text-zinc-400">Peleas jugadas</label><input id="ep_jug" type="number" min="0" class="inp mt-1" value="${r.jugadas}"></div>
@@ -676,6 +709,8 @@ function render() {
   if (cur && ave(cur)) { v.innerHTML = vistaAve(ave(cur)); return; }
   cur = null;
   if (tab === 'cronograma') v.innerHTML = cronogramaHTML();
+  else if (tab === 'registro') v.innerHTML = registroSemanalHTML();
+  else if (tab === 'casta') v.innerHTML = castaHTML();
   else if (tab === 'home') v.innerHTML = (q || esCron) ? listaAves(q) : homeHTML();
   else if (tab === 'aves') v.innerHTML = listaAves(q);
   else if (q && !esCron) v.innerHTML = resultadosBusqueda(q);
@@ -693,7 +728,7 @@ function render() {
 function tarjetaAveHTML(a, badgeCls = 'plate-badge') {
   const r = recAve(a);
   return `<article class="card flush group flex flex-col overflow-hidden hover:-translate-y-0.5 hover:shadow-xl transition duration-200">
-    <div class="relative cursor-pointer" role="button" tabindex="0" aria-label="Ver ficha de ${E(a.nombre || a.placa)}" onclick="abrirFichaModal('${a.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirFichaModal('${a.id}')}">
+    <div class="relative cursor-pointer" role="button" tabindex="0" aria-label="Ver ficha de ${E(nm(a))}" onclick="abrirFichaModal('${a.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirFichaModal('${a.id}')}">
       ${fotoHTML(a)}
       <span class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-12 bg-gradient-to-t from-black/45 to-transparent"></span>
       <span class="${badgeCls} badge-plate pointer-events-none absolute left-2 top-2 z-10 max-w-[70%] truncate">${E(a.placa)}</span>
@@ -702,7 +737,7 @@ function tarjetaAveHTML(a, badgeCls = 'plate-badge') {
     </div>
     <div class="px-3.5 pt-3 pb-2.5">
       <div class="flex items-start justify-between gap-2">
-        <p class="f-display truncate text-[15px] font-bold uppercase leading-snug">${E(a.nombre || a.placa)}</p>
+        <p class="f-display truncate text-[15px] font-bold uppercase leading-snug">${E(nm(a))}</p>
         ${esGallo(a) ? `<button type="button" onclick="sumarVictoria('${a.id}', event)" class="shrink-0 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-extrabold text-amber-300 hover:bg-amber-500/20 transition" title="Sumar pelea ganada">+1 Ganada</button>` : ''}
       </div>
       <p class="mt-0.5 text-xs text-zinc-400">${E(a.sexo)}${a.linea ? ` · <span class="mono">${E(a.linea)}</span>` : ''}${esGallo(a) ? ` · <span class="mono text-zinc-300">${r.ganadas}G-${r.tablas}T-${r.perdidas}P</span>` : ''}</p>
@@ -766,7 +801,7 @@ function homeHTML() {
         <div class="flex-1 min-w-0 p-3 sm:p-3.5 flex items-center gap-3">
           <div class="stat-ico !w-10 !h-10 shrink-0 hidden sm:flex ${v ? 'bg-red-500/15 text-red-400' : 'bg-amber-500/15 text-amber-400'}"><i data-lucide="syringe" class="w-5 h-5"></i></div>
           <div class="flex-1 min-w-0">
-            <p class="font-bold text-sm clamp-2">${E(a ? a.nombre : '?')} · ${E(s.nombre)}</p>
+            <p class="font-bold text-sm clamp-2">${E(a ? nm(a) : '?')} · ${E(s.nombre)}</p>
             <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400">
               <span class="break-words">${E(a ? a.placa : '')} · ${E(s.tipo)}</span>
               <span class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${v ? 'border-red-500/30 bg-red-500/10 text-red-400' : 'border-amber-500/30 bg-amber-500/10 text-amber-300'}"><i data-lucide="${v ? 'circle-alert' : 'clock'}" class="w-3 h-3"></i>${v ? 'Vencida' : 'Vence'}: ${s.proxima}</span>
@@ -837,7 +872,7 @@ function resultadosBusqueda(q) {
   const topes = db.topes.filter(t => { const a = ave(t.ave); return hit(a?.placa, a?.nombre, t.linea, t.resultado); });
   const traqueos = db.traqueos.filter(t => { const a = ave(t.ave); return hit(a?.placa, a?.nombre, t.tipo); });
   const bloque = (ico, titulo, kids, vacio) => `<section class="card p-4 lg:p-5"><div class="mb-2 flex items-center justify-between gap-2"><h2 class="font-black flex items-center gap-2"><i data-lucide="${ico}" class="w-5 h-5 gold"></i>${titulo}</h2><span class="text-xs text-zinc-500">${kids.length}</span></div><div class="space-y-2">${kids || estadoVacio(ico, 'Sin resultados', vacio)}</div></section>`;
-  const avesKids = aves.slice(0, 6).map(a => `<button type="button" onclick="abrirFichaModal('${a.id}')" class="flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left transition hover:border-amber-500/40 hover:bg-white/[0.05]"><span class="min-w-0"><span class="block truncate text-sm font-bold">${E(a.placa)} · ${E(a.nombre || a.placa)}</span><span class="text-xs text-zinc-400">${E(a.sexo)} · ${E(a.estado)}</span></span><div class="flex items-center gap-1.5"><button type="button" onclick="event.stopPropagation();abrirFichaModal('${a.id}')" class="text-xs text-zinc-400 hover:text-amber-400" title="Ver ficha"><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button><button type="button" onclick="event.stopPropagation();setAveCronograma('${a.id}')" class="text-xs text-amber-400 hover:text-amber-300" title="Ver plan semanal"><i data-lucide="calendar" class="w-3.5 h-3.5"></i></button></div></button>`).join('');
+  const avesKids = aves.slice(0, 6).map(a => `<button type="button" onclick="abrirFichaModal('${a.id}')" class="flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left transition hover:border-amber-500/40 hover:bg-white/[0.05]"><span class="min-w-0"><span class="block truncate text-sm font-bold">${E(a.placa)} · ${E(nm(a))}</span><span class="text-xs text-zinc-400">${E(a.sexo)} · ${E(a.estado)}</span></span><div class="flex items-center gap-1.5"><button type="button" onclick="event.stopPropagation();abrirFichaModal('${a.id}')" class="text-xs text-zinc-400 hover:text-amber-400" title="Ver ficha"><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button><button type="button" onclick="event.stopPropagation();setAveCronograma('${a.id}')" class="text-xs text-amber-400 hover:text-amber-300" title="Ver plan semanal"><i data-lucide="calendar" class="w-3.5 h-3.5"></i></button></div></button>`).join('');
   const saludKids = salud.slice(0, 5).map(s => { const a = ave(s.ave); return `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-3"><p class="text-sm font-bold">${E(a?.placa || '—')} · ${E(s.nombre)}</p><p class="text-xs text-zinc-400">${E(s.tipo)} · ${s.fecha}${s.proxima ? ' · próxima ' + s.proxima : ''}</p></div>`; }).join('');
   const topesKids = topes.slice(0, 5).map(t => { const a = ave(t.ave); return `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-3"><p class="text-sm font-bold">${E(a?.placa || '—')} · ${E(fmtPeso(t.libras))} · ${E(fmtTiempo(t.tiempo))}</p><p class="text-xs text-zinc-400">${E(t.resultado)} · ${E(t.linea || '—')}</p></div>`; }).join('');
   const traqKids = traqueos.slice(0, 5).map(t => { const a = ave(t.ave); return `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-3"><p class="text-sm font-bold">${E(a?.placa || '—')} · ${E(t.tipo)}</p><p class="text-xs text-zinc-400">${t.minutos} min · ${t.fecha}${t.notas ? ' · ' + E(t.notas) : ''}</p></div>`; }).join('');
@@ -931,7 +966,7 @@ function abrirFichaModal(id) {
           <span class="badge-plate">${E(a.placa)}</span>
           <span class="chip uppercase tracking-[0.08em]"><span class="h-1.5 w-1.5 shrink-0 rounded-full" style="background:${ESTADO_DOT[a.estado] || '#A1A1AA'}"></span>${E(a.estado)}</span>
         </div>
-        <h3 class="mt-1 truncate text-xl font-black f-display">${E(a.nombre || a.placa)}</h3>
+        <h3 class="mt-1 truncate text-xl font-black f-display">${E(nm(a))}</h3>
         <p class="text-xs text-zinc-400">${E(a.sexo)} · ${E(a.color)} · ${E(a.cresta)}${a.linea ? ` · <span class="mono">${E(a.linea)}</span>` : ''}</p>
       </div>
       <button type="button" onclick="closeM()" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-300 transition hover:bg-white/[0.08]" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -997,7 +1032,7 @@ function vistaAve(a) {
     <div class="space-y-4 min-w-0">
       <div class="card p-4 lg:p-5">
         <div class="group relative rounded-2xl overflow-hidden">${fotoHTML(a, 'aspect-[16/10] lg:aspect-[4/3]')}${esFotoReal(a) ? '' : btnSubirFoto(a)}</div>
-        <h2 class="text-2xl lg:text-3xl font-black truncate mt-4">${E(a.nombre)}</h2>
+        <h2 class="text-2xl lg:text-3xl font-black truncate mt-4">${E(nm(a))}</h2>
         <p class="text-zinc-400 text-sm">${E(a.sexo)} · ${E(a.color)} · ${E(a.cresta)}</p>
         <div class="grid grid-cols-2 gap-3 mt-4">
           ${dato('Placa / Anillo', `<span class="mono gold font-black">${E(a.placa)}</span>`)}
@@ -1149,6 +1184,7 @@ function guardarAve(id) {
 function borrarAve(id) {
   if (!confirm('¿Eliminar esta ave?')) return;
   db.aves = db.aves.filter(a => a.id !== id);
+  db.planesSemanales = db.planesSemanales.filter(p => p.ave !== id);
   cur = null; save(); toast('🗑️ Eliminada'); render();
 }
 
@@ -1167,7 +1203,7 @@ function saludHTML() {
 }
 function formSalud() {
   modal(`<h3 class="font-black text-lg mb-3">Nuevo registro de salud</h3><div class="space-y-3">
-    <select id="s_ave" class="inp">${db.aves.map(a => `<option value="${a.id}">${E(a.placa)} ${E(a.nombre)}</option>`).join('')}</select>
+    <select id="s_ave" class="inp">${db.aves.map(a => `<option value="${a.id}">${E(nm(a))}</option>`).join('')}</select>
     <select id="s_tipo" class="inp">${['Vacuna','Desparasitación','Vitamina','Procedimiento'].map(o => `<option>${o}</option>`).join('')}</select>
     <input id="s_nombre" class="inp" placeholder="Producto o procedimiento (Newcastle, Descreste…)">
     <label class="text-xs text-zinc-400">Fecha aplicada</label><input id="s_fecha" type="date" class="inp" value="${hoy()}">
@@ -1187,11 +1223,11 @@ function guardarSalud() {
 }
 function formTope() {
   modal(`<h3 class="font-black text-lg mb-3">Nuevo tope</h3><div class="space-y-3">
-    <select id="t_ave" class="inp">${db.aves.map(a => `<option value="${a.id}">${E(a.placa)} ${E(a.nombre)}</option>`).join('')}</select>
+    <select id="t_ave" class="inp">${db.aves.map(a => `<option value="${a.id}">${E(nm(a))}</option>`).join('')}</select>
     <input id="t_fecha" type="date" class="inp" value="${hoy()}">
     <div class="grid grid-cols-2 gap-2"><input id="t_lib" class="inp" placeholder="Libras (4.2)"><input id="t_tiempo" class="inp" placeholder="Tiempo (8 min)"></div>
     <select id="t_res" class="inp">${opt(['Ganada','Tabla','Perdida'], 'Ganada')}</select>
-    <select id="t_oponente" class="inp"><option value="">Oponente (opcional)</option>${db.aves.map(a => `<option value="${a.id}">${E(a.placa)} ${E(a.nombre)}</option>`).join('')}</select>
+    <select id="t_oponente" class="inp"><option value="">Oponente (opcional)</option>${db.aves.map(a => `<option value="${a.id}">${E(nm(a))}</option>`).join('')}</select>
     <input id="t_linea" class="inp" placeholder="Línea de sangre (Hatch, Kelso…)">
     <button class="btn w-full" onclick="guardarTope()">Guardar</button>
     <button class="w-full text-zinc-400" onclick="closeM()">Cancelar</button></div>`);
@@ -1207,16 +1243,14 @@ function guardarTope() {
 }
 
 /* ---------- TRAQUEOS ---------- */
-const hace7 = () => { const d = new Date(); d.setDate(d.getDate() - 6); return d.toISOString().slice(0, 10); };
+const hace7 = () => { const d = new Date(); d.setDate(d.getDate() - 6); return fechaLocal(d); };
 
 function traqueosHTML() {
-  const idsSemana = avesPlanificadasPara(semanaActual, 'traqueos');
   let lista = [...db.traqueos].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
-  if (idsSemana.size > 0) lista = lista.filter(t => idsSemana.has(t.ave));
   const sem = lista.filter(t => t.fecha >= hace7());
   const minSem = sem.reduce((s, t) => s + Number(t.minutos || 0), 0);
   const avesSem = new Set(sem.map(t => t.ave)).size;
-  const filtroBadge = idsSemana.size > 0 ? `<span class="text-xs font-bold text-amber-400 ml-2">Semana ${semanaActual}</span>` : '';
+  const filtroBadge = '';
   return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Traqueos${filtroBadge}</h2>
   <button class="btn lg:w-auto" onclick="formTraqueo()">+ Registrar traqueo</button></div>
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${stat('Traqueos (7 días)', sem.length)}${stat('Minutos (7 días)', minSem)}${stat('Aves trabajadas (7 días)', avesSem)}</div>
@@ -1225,13 +1259,13 @@ function traqueosHTML() {
     const a = ave(t.ave);
     return `<div class="card p-3 flex justify-between items-start gap-3">
       <div class="min-w-0">
-        <p class="font-bold text-sm clamp-2">${E(a ? a.placa + ' · ' + a.nombre : 'Ave eliminada')}</p>
+        <p class="font-bold text-sm clamp-2">${E(a ? nm(a) : 'Ave eliminada')}</p>
         <p class="mono text-xs text-zinc-400">${E(t.fecha)} · ${E(t.tipo)} · ${t.minutos} min${t.peso ? ' · ' + E(t.peso) + ' lb' : ''} · Energía ${E(t.energia)}/5</p>
         ${t.notas ? `<p class="text-xs text-zinc-300 mt-1">${E(t.notas)}</p>` : ''}
       </div>
       <button onclick="borrarRegistro('traqueos','${t.id}')" class="btn danger !px-3 !py-2 text-xs shrink-0">Eliminar</button>
     </div>`;
-  }).join('') || (idsSemana.size > 0 ? estadoVacio('activity', 'Sin traqueos esta semana', `No hay traqueos programados para la Semana ${semanaActual}.`) : estadoVacio('activity', 'Sin traqueos', 'Registra traqueos para medir tiempos, peso y energía de tus aves.'))}
+  }).join('') || estadoVacio('activity', 'Sin traqueos', 'Registra traqueos para medir tiempos, peso y energía de tus aves.')}
   </div>`;
 }
 
@@ -1239,7 +1273,7 @@ function formTraqueo() {
   const aves = db.aves.filter(a => a.estado !== 'Baja' && a.estado !== 'Vendido');
   if (!aves.length) return toast('⚠️ Registra primero un ave');
   modal(`<h3 class="font-black text-lg mb-3">Nuevo traqueo</h3><div class="space-y-3">
-    <select id="tq_ave" class="inp">${aves.map(a => `<option value="${a.id}">${E(a.placa)} ${E(a.nombre)}</option>`).join('')}</select>
+    <select id="tq_ave" class="inp">${aves.map(a => `<option value="${a.id}">${E(nm(a))}</option>`).join('')}</select>
     <input id="tq_fecha" type="date" class="inp" value="${hoy()}">
     <select id="tq_tipo" class="inp">${TIPOS_TRAQ.map(o => `<option>${o}</option>`).join('')}</select>
     <div class="grid grid-cols-2 gap-2">
@@ -1282,70 +1316,99 @@ const minutosEntre = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)
 
 function solHTML() {
   const idsSemana = avesPlanificadasPara(semanaActual, 'sol');
-  let activas = solActivas().sort((a, b) => a.inicio < b.inicio ? -1 : 1);
-  if (idsSemana.size > 0) activas = activas.filter(s => idsSemana.has(s.ave));
-  let terminadas = db.sol.filter(s => s.fin).sort((a, b) => (b.fin || '').localeCompare(a.fin || ''));
-  if (idsSemana.size > 0) terminadas = terminadas.filter(s => idsSemana.has(s.ave));
+  const activas = solActivas().sort((a, b) => a.inicio < b.inicio ? -1 : 1);
+  const enSol = new Set(activas.map(s => s.ave));
+  // Programados para la semana que todavía no han salido al sol
+  const pendientes = db.aves.filter(a => idsSemana.has(a.id) && !enSol.has(a.id) && a.estado !== 'Baja' && a.estado !== 'Vendido');
+  const terminadas = db.sol.filter(s => s.fin).sort((a, b) => (b.fin || '').localeCompare(a.fin || ''));
   const minHoy = terminadas
     .filter(s => s.inicio.slice(0, 10) === hoy())
-    .reduce((t, s) => t + minutosEntre(s.inicio, s.fin), 0);
+    .reduce((t, s) => t + Number(s.minutos || 0), 0);
   const sesionesHoy = db.sol.filter(s => s.inicio.slice(0, 10) === hoy()).length;
   const filtroBadge = idsSemana.size > 0 ? `<span class="text-xs font-bold text-amber-400 ml-2">Semana ${semanaActual}</span>` : '';
+
+  const tarjetaPendiente = a => `<div class="card p-3 flex justify-between items-center gap-3">
+      <div class="min-w-0">
+        <p class="font-bold text-sm clamp-2">${E(nm(a))}</p>
+        <p class="mono text-xs text-zinc-400">${E(a.placa)} · programado Semana ${semanaActual}</p>
+      </div>
+      <button class="btn-accion-sm primary" onclick="formSol('${a.id}')"><i data-lucide="sun" class="w-3.5 h-3.5"></i>Sacar</button>
+    </div>`;
+
+  const tarjetaActiva = s => {
+    const a = ave(s.ave);
+    const hora = new Date(s.inicio).toLocaleTimeString('es-DO', {hour: '2-digit', minute: '2-digit'});
+    return `<div class="card p-3 flex justify-between items-center gap-3 border-amber-500/30 cursor-pointer" onclick="finSol('${s.id}')" role="button" tabindex="0">
+      <div class="min-w-0">
+        <p class="font-bold text-sm clamp-2">${E(a ? nm(a) : 'Ave eliminada')}</p>
+        <p class="mono text-xs text-zinc-400">Desde ${hora} · <span class="gold font-bold">${s.minutos || 0} min plan</span> · ${E(s.clima)}${s.temp ? ' · ' + E(s.temp) + '°C' : ''}${s.lugar ? ' · ' + E(s.lugar) : ''}</p>
+      </div>
+      <span class="text-xs font-bold text-amber-400">Cogió sol</span>
+    </div>`;
+  };
+
+  const tarjetaHist = s => {
+    const a = ave(s.ave);
+    return `<div class="card p-3 flex justify-between items-center gap-3">
+      <div class="min-w-0">
+        <p class="font-bold text-sm clamp-2">${E(a ? nm(a) : 'Ave eliminada')}</p>
+        <p class="mono text-xs text-zinc-400">${E(s.inicio.slice(0, 10))} · ${s.minutos != null ? s.minutos : 0} min plan · ${E(s.clima)}${s.temp ? ' · ' + E(s.temp) + '°C' : ''}${s.lugar ? ' · ' + E(s.lugar) : ''}</p>
+      </div>
+      <button onclick="borrarRegistro('sol','${s.id}')" class="btn danger !px-3 !py-2 text-xs shrink-0">Eliminar</button>
+    </div>`;
+  };
 
   return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Sacar al sol${filtroBadge}</h2>
   <button class="btn lg:w-auto" onclick="formSol()"><i data-lucide="sun" class="w-4 h-4"></i>Sacar al sol</button></div>
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${stat('Al sol ahora', activas.length)}${stat('Sesiones hoy', sesionesHoy)}${stat('Minutos hoy', minHoy)}</div>
+  ${pendientes.length ? `<h3 class="font-black text-lg mt-2">Programados para sol esta semana</h3>
+  <div class="grid gap-3 lg:grid-cols-2">${pendientes.map(tarjetaPendiente).join('')}</div>` : ''}
   <h3 class="font-black text-lg mt-2">Ahora al sol</h3>
   <div class="grid gap-3 lg:grid-cols-2">
-  ${activas.map(s => {
-    const a = ave(s.ave);
-    const mins = s.minutos != null ? s.minutos : minutosEntre(s.inicio, new Date().toISOString());
-    const hora = new Date(s.inicio).toLocaleTimeString('es-DO', {hour: '2-digit', minute: '2-digit'});
-    return `<div class="card p-3 flex justify-between items-center gap-3 border-amber-500/30 cursor-pointer" onclick="finSol('${s.id}')" role="button" tabindex="0">
-      <div class="min-w-0">
-        <p class="font-bold text-sm clamp-2">${E(a ? a.placa + ' · ' + a.nombre : 'Ave eliminada')}</p>
-        <p class="mono text-xs text-zinc-400">Desde ${hora} · <span class="gold font-bold">${mins} min</span> · ${E(s.clima)}${s.temp ? ' · ' + E(s.temp) + '°C' : ''}${s.lugar ? ' · ' + E(s.lugar) : ''}</p>
-      </div>
-      <span class="text-xs font-bold text-amber-400">Cogió sol</span>
-    </div>`;
-  }).join('') || (idsSemana.size > 0 ? estadoVacio('sun', 'Ningún ave al sol esta semana', `No hay aves programadas al sol para la Semana ${semanaActual}.`) : estadoVacio('sun', 'Ningún ave al sol', 'Saca aves al sol desde el botón “Sacar al sol” para registrar su sesión.'))}
+  ${activas.map(tarjetaActiva).join('') || estadoVacio('sun', 'Ningún ave al sol', 'Saca aves al sol con el botón “Sacar al sol” para registrar su sesión.')}
   </div>
   <h3 class="font-black text-lg mt-2">Historial</h3>
   <div class="grid gap-3 lg:grid-cols-2">
-  ${terminadas.slice(0, 30).map(s => {
-    const a = ave(s.ave);
-    return `<div class="card p-3 flex justify-between items-center gap-3">
-      <div class="min-w-0">
-        <p class="font-bold text-sm clamp-2">${E(a ? a.placa + ' · ' + a.nombre : 'Ave eliminada')}</p>
-        <p class="mono text-xs text-zinc-400">${E(s.inicio.slice(0, 10))} · ${s.minutos != null ? s.minutos : minutosEntre(s.inicio, s.fin)} min · ${E(s.clima)}${s.temp ? ' · ' + E(s.temp) + '°C' : ''}${s.lugar ? ' · ' + E(s.lugar) : ''}</p>
-      </div>
-      <button onclick="borrarRegistro('sol','${s.id}')" class="btn danger !px-3 !py-2 text-xs shrink-0">Eliminar</button>
-    </div>`;
-  }).join('') || (idsSemana.size > 0 ? estadoVacio('history', 'Sin sesiones esta semana', `No hay sesiones de sol para la Semana ${semanaActual}.`) : estadoVacio('history', 'Sin sesiones terminadas', 'Haz clic en una ave al sol para marcar que cogió sol y que aparezca aquí.'))}
+  ${terminadas.slice(0, 30).map(tarjetaHist).join('') || estadoVacio('history', 'Sin sesiones terminadas', 'Haz clic en una ave al sol para marcar que cogió sol y que aparecerá aquí.')}
   </div>`;
 }
 
-function formSol() {
+function formSol(preId) {
   const ocupadas = new Set(solActivas().map(s => s.ave));
   const libres = db.aves.filter(a => a.estado !== 'Baja' && a.estado !== 'Vendido' && !ocupadas.has(a.id));
   if (!libres.length) return toast('⚠️ No hay aves disponibles para sacar');
   modal(`<h3 class="font-black text-lg mb-3">Sacar al sol</h3><div class="space-y-3">
-    <select id="so_ave" class="inp">${libres.map(a => `<option value="${a.id}">${E(a.placa)} ${E(a.nombre)}</option>`).join('')}</select>
+    <select id="so_ave" class="inp">${libres.map(a => `<option value="${a.id}" ${a.id === preId ? 'selected' : ''}>${E(nm(a))}</option>`).join('')}</select>
     <div class="grid grid-cols-2 gap-2">
       <select id="so_clima" class="inp">${CLIMAS.map(c => `<option>${c}</option>`).join('')}</select>
       <input id="so_temp" type="number" class="inp" placeholder="Temp. °C">
     </div>
     <input id="so_lugar" class="inp" placeholder="Lugar (patio, techo, jaula grande…)">
-    <input id="so_min" type="number" min="0" class="inp" placeholder="Minutos (opcional)">
+    <p class="text-xs text-zinc-400 mb-1 font-bold uppercase tracking-wider">Tiempo planificado</p>
+    <div class="grid grid-cols-4 gap-2" id="so_tiempos">
+      <button type="button" class="btn-accion-sm time-btn active" onclick="selSolMin(this,10)">10 min</button>
+      <button type="button" class="btn-accion-sm time-btn" onclick="selSolMin(this,15)">15 min</button>
+      <button type="button" class="btn-accion-sm time-btn" onclick="selSolMin(this,20)">20 min</button>
+      <button type="button" class="btn-accion-sm time-btn" onclick="selSolMin(this,30)">30 min</button>
+    </div>
+    <input type="hidden" id="so_min_plan" value="10">
     <p class="text-xs text-zinc-400">Se registra la hora actual como inicio. Haz clic en la ave al sol para marcar que cogió sol.</p>
     <button class="btn w-full" onclick="guardarSol()">Iniciar sesión al sol</button>
     <button class="w-full text-zinc-400" onclick="closeM()">Cancelar</button></div>`);
+  window.solMinPlan = 10;
+}
+function selSolMin(btn, min){
+  document.querySelectorAll('#so_tiempos .time-btn').forEach(b => b.classList.toggle('active', b === btn));
+  btn.classList.add('active');
+  $('so_min_plan').value = min;
+  window.solMinPlan = min;
 }
 function guardarSol() {
   const ave_ = $('so_ave').value;
   if (solActivas().some(s => s.ave === ave_)) return toast('⚠️ Esa ave ya está al sol', 'err');
   const t = $('so_temp').value;
   const lugar = $('so_lugar').value.trim();
+  const minPlan = Number($('so_min_plan').value || window.solMinPlan || 10);
   db.sol.push({
     id: 'so' + Date.now(),
     ave: ave_,
@@ -1354,18 +1417,16 @@ function guardarSol() {
     clima: $('so_clima').value,
     temp: t ? Number(t) : null,
     lugar,
-    minutos: $('so_min').value ? Number($('so_min').value) : null
+    minutos: minPlan
   });
-  logActividad('sol', `${nom(ave_)} al sol`, `${$('so_clima').value}${t ? ' · ' + t + '°C' : ''}${lugar ? ' · ' + lugar : ''}`);
+  logActividad('sol', `${nom(ave_)} al sol`, `${$('so_clima').value}${t ? ' · ' + t + '°C' : ''}${lugar ? ' · ' + lugar : ''} · ${minPlan} min plan`);
   save(); closeM(); toast('☀️ Ave sacada al sol'); render();
 }
 function finSol(id) {
   const s = db.sol.find(x => x.id === id);
   if (!s) return;
-  const mins = minutosEntre(s.inicio, new Date().toISOString());
   s.fin = new Date().toISOString();
-  s.minutos = mins;
-  logActividad('sol', `${nom(s.ave)} regresó a jaula`, `${mins} min al sol`);
+  logActividad('sol', `${nom(s.ave)} regresó a jaula`, `${s.minutos} min al sol`);
   save(); toast('🏠 Regresada a jaula'); render();
 }
 function borrarRegistro(col, id) {
@@ -1376,13 +1437,11 @@ function borrarRegistro(col, id) {
 
 /* ---------- TOPES ---------- */
 function topesHTML() {
-  const idsSemana = avesPlanificadasPara(semanaActual, 'topes');
   let lista = [...db.topes].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
-  if (idsSemana.size > 0) lista = lista.filter(t => idsSemana.has(t.ave));
   const ganadas = lista.filter(t => t.resultado === 'Ganada').length;
   const perdidas = lista.filter(t => t.resultado === 'Perdida').length;
   const tablas = lista.filter(t => t.resultado === 'Tabla').length;
-  const filtroBadge = idsSemana.size > 0 ? `<span class="text-xs font-bold text-amber-400 ml-2">Semana ${semanaActual}</span>` : '';
+  const filtroBadge = '';
   return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Topes / Peleas${filtroBadge}</h2>
   <button class="btn lg:w-auto" onclick="formTope()">+ Registrar tope</button></div>
   <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -1394,30 +1453,62 @@ function topesHTML() {
     const op = t.oponente ? ave(t.oponente) : null;
     return `<div class="card p-3 flex justify-between items-start gap-3">
       <div class="min-w-0">
-        <p class="font-bold text-sm clamp-2">${E(a ? a.placa + ' · ' + a.nombre : 'Ave eliminada')}</p>
+        <p class="font-bold text-sm clamp-2">${E(a ? nm(a) : 'Ave eliminada')}</p>
         <p class="mono text-xs text-zinc-400">${E(t.fecha)} · Línea: ${E(t.linea || '—')}</p>
         <p class="mono text-xs text-zinc-400">${E(fmtPeso(t.libras))} · ${E(fmtTiempo(t.tiempo))}${op ? ` · vs ${E(op.placa)} ${E(op.nombre)}` : ''}</p>
       </div>
       <span class="mono ${t.resultado === 'Ganada' ? 'text-green-400' : t.resultado === 'Perdida' ? 'text-red-400' : 'text-amber-400'} font-bold shrink-0">${t.resultado}</span>
       <button onclick="borrarRegistro('topes','${t.id}')" class="btn danger !px-3 !py-2 text-xs shrink-0 mt-2 sm:mt-0">Eliminar</button>
     </div>`;
-  }).join('') || (idsSemana.size > 0 ? estadoVacio('trophy', 'Sin topes esta semana', `No hay topes programados para la Semana ${semanaActual}.`) : estadoVacio('trophy', 'Sin topes', 'Registra un tope para comenzar el historial de peleas y el seguimiento de líneas.'))}
+  }).join('') || estadoVacio('trophy', 'Sin topes', 'Registra un tope para comenzar el historial de peleas y el seguimiento de líneas.')}
   </div>`;
 }
 
 function listosHTML() {
   const idsSemana = avesPlanificadasPara(semanaActual, 'listos');
-  let lista = db.aves.filter(a => /Disponible|Listo|Padrote/.test(a.estado) && a.estado !== 'Baja').sort((x, y) => x.nombre.localeCompare(y.nombre));
-  if (idsSemana.size > 0) lista = lista.filter(a => idsSemana.has(a.id));
+  const cumpleEstado = a => /Disponible|Listo|Padrote/.test(a.estado || '');
+  const activa = a => a.estado !== 'Baja' && a.estado !== 'Vendido';
+  // Unión: por estado O asignado a "Listo para pelear" en la semana (sin filtro implícito)
+  const lista = db.aves
+    .filter(a => activa(a) && (cumpleEstado(a) || idsSemana.has(a.id)))
+    .sort((x, y) => nm(x).localeCompare(nm(y), 'es'));
+  const programados = lista.filter(a => idsSemana.has(a.id)).length;
+  const noListas = db.aves.filter(a => activa(a) && !cumpleEstado(a) && !idsSemana.has(a.id))
+    .sort((x, y) => nm(x).localeCompare(nm(y), 'es'));
   const filtroBadge = idsSemana.size > 0 ? `<span class="text-xs font-bold text-amber-400 ml-2">Semana ${semanaActual}</span>` : '';
+  const tarjetas = lista.map(a => {
+    const etiq = idsSemana.has(a.id) ? `<span class="chip absolute top-2 left-2 z-10"><i data-lucide="calendar" class="w-3 h-3"></i>Semana ${semanaActual}</span>` : '';
+    return `<div class="relative">${tarjetaAveHTML(a, 'plate-badge')}${etiq}</div>`;
+  }).join('');
   return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Gallos Listos para Pelear${filtroBadge}</h2>
   <button class="btn lg:w-auto" onclick="go('aves')"><i data-lucide="arrow-right" class="w-3 h-3 shrink-0"></i>Ver catálogo completo</button></div>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
     ${stat('Listos / Padrotes', lista.length, 'text-amber-400')}
+    ${stat('Programados esta semana', programados, 'text-red-400')}
   </div>
   <div class="birds-grid grid gap-3 lg:gap-4">
-  ${lista.map(a => tarjetaAveHTML(a, 'plate-badge')).join('') || (idsSemana.size > 0 ? estadoVacio('award', 'Sin gallos listos esta semana', `No hay gallos programados para pelear en la Semana ${semanaActual}.`) : estadoVacio('award', 'Sin gallos listos', 'Cambia el estado a "Disponible/Listo" o "Padrote" desde la ficha del ave para aparecer aquí.'))}
+  ${tarjetas || estadoVacio('award', 'Sin gallos listos', 'Pon el estado en "Disponible/Listo" o "Padrote", o asigna "Listo para pelear" a un día en el Cronograma.')}
+  </div>
+  ${noListas.length ? `<h3 class="font-black text-lg mt-4">Aves que aún no están listas</h3>
+  <p class="text-xs text-zinc-400">Si ya están listas para pelear, márcalas aquí. También puedes asignarlas en el Cronograma.</p>
+  <div class="grid gap-2 lg:grid-cols-2">
+  ${noListas.map(a => `<div class="card p-3 flex justify-between items-center gap-3">
+      <div class="min-w-0">
+        <p class="font-bold text-sm clamp-2">${E(nm(a))}</p>
+        <p class="mono text-xs text-zinc-400">${E(a.placa)} · ${E(a.estado)}</p>
+      </div>
+      <button class="btn-accion-sm primary" onclick="marcarListo('${a.id}')">Marcar listo</button>
+    </div>`).join('')}
+  </div>` : ''}
   </div>`;
+}
+
+function marcarListo(id) {
+  const a = ave(id);
+  if (!a) return;
+  a.estado = 'Disponible/Listo';
+  logActividad('ave', `Ave lista: ${a.placa}`, nm(a));
+  save(); toast('✅ ' + nm(a) + ' marcado como listo'); render();
 }
 
 function categoriasHTML() {
@@ -1775,7 +1866,7 @@ function abrirModalPlan(semana, aveId, dia){
   ];
   modal(`
     <h3 class="font-black text-lg mb-3">${p ? 'Editar día' : 'Asignar actividad'}</h3>
-    <p class="text-xs text-zinc-400 mb-3">${a ? E(a.placa) + ' · ' + E(a.nombre) : 'Ave'} — ${DIAS_SEMANA[dia]} · Semana ${semana}</p>
+    <p class="text-xs text-zinc-400 mb-3">${a ? E(a.placa) + ' · ' + E(nm(a)) : 'Ave'} — ${DIAS_SEMANA[dia]} · Semana ${semana}</p>
     <div class="space-y-3">
       <div class="grid grid-cols-2 gap-2">
         ${acts.map(o => `<button type="button" onclick="guardarPlan(${semana}, '${aveId}', ${dia}, '${o.v}');closeM()" class="px-3 py-2 rounded-xl border ${p && p.actividad === o.v ? 'border-amber-500 bg-amber-500/20 text-amber-300' : 'border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/20 hover:text-white transition'} text-xs font-bold">${o.t}</button>`).join('')}
@@ -1820,7 +1911,7 @@ function cronogramaHTML(){
           <div class="w-8 h-8 shrink-0 rounded-lg overflow-hidden border border-white/10 bg-zinc-900">${a.foto && !/^data:image\/svg\+xml/i.test(a.foto) ? `<img src="${a.foto}" class="w-full h-full object-cover">` : `<i data-lucide="bird" class="w-4 h-4 text-zinc-500"></i>`}</div>
           <div class="min-w-0">
             <p class="text-xs font-bold text-zinc-100 truncate">${E(a.placa)}</p>
-            <p class="text-[10px] text-zinc-500 truncate">${E(a.nombre || '')}</p>
+            <p class="text-[10px] text-zinc-500 truncate">${E(nm(a) || '')}</p>
           </div>
         </div>
       </td>
@@ -1835,7 +1926,7 @@ function cronogramaHTML(){
     <div class="space-y-4">
       <div class="flex items-center justify-between gap-3">
         <div>
-          <h2 class="font-black text-xl">${aveFiltrada ? 'Plan Semanal · ' + E(aveFiltrada.placa) + ' · ' + E(aveFiltrada.nombre) : 'PLAN SEMANAL DE PREPARACIÓN'}</h2>
+          <h2 class="font-black text-xl">${aveFiltrada ? 'Plan Semanal · ' + E(nm(aveFiltrada)) : 'PLAN SEMANAL DE PREPARACIÓN'}</h2>
           ${aveFiltrada ? `<button onclick="limpiarFiltroAveCronograma()" class="text-xs text-zinc-400 hover:text-white underline">Ver todas las aves</button>` : ''}
         </div>
         <button onclick="go('home')" class="text-zinc-400 flex items-center gap-1 text-xs font-semibold"><i data-lucide="arrow-left" class="w-4 h-4"></i>Volver</button>
@@ -1879,6 +1970,156 @@ function cronogramaHTML(){
 
       <p class="text-[11px] text-zinc-500">Haz clic en una celda vacía para asignar una actividad, o en una con actividad para editarla.</p>
     </div>`;
+}
+
+/* ---------- REGISTRO SEMANAL DE ACTIVIDADES ---------- */
+function registroSemanalHTML(){
+  const s = semanaActual;
+  const traq = db.traqueos.filter(t => t.fecha.slice(0,7) === hoy().slice(0,7));
+  const topesSem = db.topes.filter(t => t.fecha.slice(0,7) === hoy().slice(0,7));
+  const solSem = db.sol.filter(so => so.inicio.slice(0,7) === hoy().slice(0,7) && so.fin);
+
+  const traqAves = [...new Set(traq.map(t => t.ave))].map(id => ave(id)).filter(Boolean);
+  const topesAves = [...new Set(topesSem.map(t => t.ave))].map(id => ave(id)).filter(Boolean);
+  const solAves = [...new Set(solSem.map(so => so.ave))].map(id => ave(id)).filter(Boolean);
+
+  return `<div class="space-y-4">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="font-black text-xl">Registro Semanal de Actividades</h2>
+      <button onclick="go('home')" class="text-zinc-400 flex items-center gap-1 text-xs font-semibold"><i data-lucide="arrow-left" class="w-4 h-4"></i>Volver</button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="card p-4 border-t-2 border-t-amber-500">
+        <p class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-3">Traqueados esta semana</p>
+        <div class="space-y-2">
+          ${traqAves.map(a => `<div class="flex items-center justify-between p-2 rounded-lg bg-white/[0.02] border border-white/5 text-xs"><span>${E(nm(a))}</span><span class="text-zinc-400">${a.placa}</span></div>`).join('') || '<p class="text-xs text-zinc-500 py-2 text-center">Sin traqueos esta semana.</p>'}
+        </div>
+      </div>
+      <div class="card p-4 border-t-2 border-t-red-500">
+        <p class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-3">Topes esta semana</p>
+        <div class="space-y-2">
+          ${topesAves.map(a => `<div class="flex items-center justify-between p-2 rounded-lg bg-white/[0.02] border border-white/5 text-xs"><span>${E(nm(a))}</span><span class="text-zinc-400">${a.placa}</span></div>`).join('') || '<p class="text-xs text-zinc-500 py-2 text-center">Sin topes esta semana.</p>'}
+        </div>
+      </div>
+      <div class="card p-4 border-t-2 border-t-yellow-400">
+        <p class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-3">Cogieron sol esta semana</p>
+        <div class="space-y-2">
+          ${solAves.map(a => {
+            const s = solSem.find(so => so.ave === a.id);
+            return `<div class="flex items-center justify-between p-2 rounded-lg bg-white/[0.02] border border-white/5 text-xs"><span>${E(nm(a))}</span><span class="text-zinc-400">${a.placa} · ${s.minutos || 0} min</span></div>`;
+          }).join('') || '<p class="text-xs text-zinc-500 py-2 text-center">Sin sesiones de sol esta semana.</p>'}
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-2">
+      <h3 class="font-black text-lg">Detalle completo</h3>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead>
+            <tr class="border-b border-white/10">
+              <th class="text-left pb-2 text-zinc-400 uppercase text-[10px] font-bold">Ave / Placa</th>
+              <th class="text-left pb-2 text-zinc-400 uppercase text-[10px] font-bold">Actividad</th>
+              <th class="text-left pb-2 text-zinc-400 uppercase text-[10px] font-bold">Fecha</th>
+              <th class="text-left pb-2 text-zinc-400 uppercase text-[10px] font-bold">Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${traq.map(t => {
+              const a = ave(t.ave);
+              return `<tr class="border-b border-white/5"><td class="py-2">${E(nm(a))} <span class="text-xs text-zinc-500">${a.placa}</span></td><td class="py-2 text-sky-400 font-bold text-xs">Traqueo</td><td class="py-2 text-zinc-300">${t.fecha}</td><td class="py-2 text-xs text-zinc-400">${t.minutos} min · ${t.tipo}${t.peso ? ' · ' + t.peso + ' lb' : ''}</td></tr>`;
+            }).join('')}
+            ${topesSem.map(t => {
+              const a = ave(t.ave);
+              const op = t.oponente ? ave(t.oponente) : null;
+              return `<tr class="border-b border-white/5"><td class="py-2">${E(nm(a))} <span class="text-xs text-zinc-500">${a.placa}</span></td><td class="py-2 text-red-400 font-bold text-xs">Tope</td><td class="py-2 text-zinc-300">${t.fecha}</td><td class="py-2 text-xs text-zinc-400">${t.resultado} · ${E(fmtPeso(t.libras))}${op ? ' vs ' + E(op.placa) : ''}</td></tr>`;
+            }).join('')}
+            ${solSem.map(so => {
+              const a = ave(so.ave);
+              return `<tr class="border-b border-white/5"><td class="py-2">${E(nm(a))} <span class="text-xs text-zinc-500">${a.placa}</span></td><td class="py-2 text-yellow-400 font-bold text-xs">Al sol</td><td class="py-2 text-zinc-300">${so.inicio.slice(0,10)}</td><td class="py-2 text-xs text-zinc-400">${so.minutos || 0} min plan · ${E(so.clima)}${so.temp ? ' · ' + so.temp + '°C' : ''}</td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+      ${traq.length === 0 && topesSem.length === 0 && solSem.length === 0 ? `<p class="mt-3 text-xs text-zinc-500 text-center">No hay actividades registradas esta semana.</p>` : ''}
+    </div>
+  </div>`;
+}
+
+/* ---------- CASTA / REPRODUCCIÓN ---------- */
+function castaHTML(){
+  return `<div class="space-y-4">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="font-black text-xl">Casta / Reproducción</h2>
+      <button onclick="go('home')" class="text-zinc-400 flex items-center gap-1 text-xs font-semibold"><i data-lucide="arrow-left" class="w-4 h-4"></i>Volver</button>
+    </div>
+
+    <div class="card p-4 space-y-3">
+      <h3 class="font-black text-lg">Registrar nueva pareja de cría</h3>
+      <div class="space-y-3">
+        <label class="text-xs text-zinc-400 uppercase tracking-wider font-bold">Padrote (gallo)</label>
+        <select id="cs_padrote" class="inp">
+          ${db.aves.filter(a => a.sexo === 'Gallo' && a.estado !== 'Baja' && a.estado !== 'Vendido').map(a => `<option value="${a.id}">${E(nm(a))} · ${a.placa}</option>`).join('')}
+        </select>
+        <label class="text-xs text-zinc-400 uppercase tracking-wider font-bold">Gallina</label>
+        <select id="cs_gallina" class="inp">
+          ${db.aves.filter(a => /Gallina|Polla/.test(a.sexo) && a.estado !== 'Baja' && a.estado !== 'Vendido').map(a => `<option value="${a.id}">${E(nm(a))} · ${a.placa}</option>`).join('')}
+        </select>
+        <label class="text-xs text-zinc-400 uppercase tracking-wider font-bold">Estado de la pareja</label>
+        <select id="cs_estado" class="inp">
+          <option value="Activa">Activa</option>
+          <option value="En Cría">En Cría</option>
+          <option value="Finalizada">Finalizada</option>
+        </select>
+        <div class="grid grid-cols-2 gap-3">
+          <button class="btn w-full" onclick="guardarCasta()">Registrar pareja</button>
+          <button class="w-full text-zinc-400" onclick="closeM()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="font-black text-lg">Parejas activas</h3>
+    <div class="space-y-2">
+      ${db.casta.map(c => {
+        const p = ave(c.padrote);
+        const g = ave(c.gallina);
+        return `<div class="card p-3 flex justify-between items-center gap-3">
+          <div class="min-w-0">
+            <p class="font-bold text-sm clamp-2">${E(p ? nm(p) : '—')} (Padrote) <span class="text-xs text-zinc-500">${p ? p.placa : ''}</span></p>
+            <p class="font-bold text-sm clamp-2">${E(g ? nm(g) : '—')} (Gallina) <span class="text-xs text-zinc-500">${g ? g.placa : ''}</span></p>
+            <p class="text-xs text-zinc-400">${c.estado} · ${c.fecha || hoy()}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select class="inp text-xs w-32" onchange="actualizarCasta('${c.id}', this.value)">
+              <option value="Activa" ${c.estado === 'Activa' ? 'selected' : ''}>Activa</option>
+              <option value="En Cría" ${c.estado === 'En Cría' ? 'selected' : ''}>En Cría</option>
+              <option value="Finalizada" ${c.estado === 'Finalizada' ? 'selected' : ''}>Finalizada</option>
+            </select>
+            <button onclick="eliminarCasta('${c.id}')" class="text-xs text-red-400 hover:text-red-300"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+          </div>
+        </div>`;
+      }).join('') || '<p class="text-xs text-zinc-500 py-4 text-center">No hay parejas de cría registradas.</p>'}
+    </div>
+  </div>`;
+}
+
+function guardarCasta(){
+  const padrote = $('cs_padrote').value;
+  const gallina = $('cs_gallina').value;
+  const estado = $('cs_estado').value;
+  if(!padrote || !gallina) return toast('⚠️ Selecciona padrote y gallina', 'err');
+  db.casta.push({ id: 'c' + Date.now(), padrote, gallina, estado, fecha: hoy() });
+  save(); closeM(); toast('✅ Pareja registrada'); render();
+}
+function actualizarCasta(id, estado){
+  const c = db.casta.find(x => x.id === id);
+  if(c){ c.estado = estado; save(); toast('✅ Estado actualizado'); render(); }
+}
+function eliminarCasta(id){
+  if(!confirm('¿Eliminar esta pareja?')) return;
+  db.casta = db.casta.filter(x => x.id !== id);
+  save(); toast('🗑️ Eliminada'); render();
 }
 
 const _render = render;
