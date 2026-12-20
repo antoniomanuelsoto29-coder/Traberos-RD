@@ -233,6 +233,43 @@ html.sol .fchip.on{background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff
 .sidebar-compact .side-btn i[data-lucide]{margin:0 auto}
 .sidebar-compact .resumen-panel{display:none!important}
 @media (max-width:767.98px){#sidebar.sidebar-open{display:flex!important;width:260px!important;z-index:50}}
+
+/* Cronograma semanal */
+.semana-selector{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.semana-btn{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:#A1A1AA;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s}
+.semana-btn:hover{background:rgba(255,255,255,.08);color:#FAFAFA;border-color:rgba(245,158,11,.35)}
+.semana-btn.activo{background:linear-gradient(135deg,#DC2626,#991B1B);color:#fff;border-color:rgba(255,255,255,.2);box-shadow:0 8px 20px rgba(220,38,38,.28)}
+.semana-btn .etq-actual{font-size:10px;opacity:.9}
+
+.cronograma-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px;margin-bottom:10px}
+.cronograma-stat{background:linear-gradient(160deg,#18181c 0%,#101013 65%,#0c0c0f 100%);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px;text-align:center}
+.cronograma-stat .lbl{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#71717a;margin-bottom:4px}
+.cronograma-stat .num{display:block;font-size:26px;font-weight:800;color:#F59E0B;line-height:1.1}
+
+.tabs-filtro{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tab-filtro{padding:7px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:#A1A1AA;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s}
+.tab-filtro:hover{background:rgba(255,255,255,.08);color:#FAFAFA}
+.tab-filtro.activo{background:linear-gradient(135deg,#DC2626,#991B1B);color:#fff;border-color:rgba(255,255,255,.2)}
+
+table.prog-table{width:100%;border-collapse:collapse;font-size:13px}
+table.prog-table th{text-align:left;padding:9px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:#71717a;border-bottom:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.02)}
+table.prog-table td{padding:10px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
+table.prog-table tr:last-child td{border-bottom:0}
+table.prog-table tr:hover td{background:rgba(255,255,255,.03)}
+
+.badge-est{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.badge-est.prog{background:rgba(74,144,226,.15);border:1px solid rgba(74,144,226,.35);color:#60A5FA}
+.badge-est.progreso{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35);color:#FBBF24}
+.badge-est.completado{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.35);color:#34D399}
+.badge-est.listoc{background:rgba(220,38,38,.15);border:1px solid rgba(220,38,38,.35);color:#FCA5A5}
+
+.btn-accion-sm{padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:#E4E4E7;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-accion-sm:hover{background:rgba(255,255,255,.08);border-color:rgba(245,158,11,.35);color:#fff}
+.btn-accion-sm.primary{background:linear-gradient(135deg,#DC2626,#991B1B);color:#fff;border-color:rgba(255,255,255,.2)}
+.btn-accion-sm.primary:hover{box-shadow:0 8px 20px rgba(220,38,38,.28)}
+
+.empty-cronograma{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 10px;color:#A1A1AA}
+.empty-cronograma i[data-lucide]{font-size:48px;margin-bottom:12px;color:#475569}
 </style>
 </head>
 <body class="bg-[#0D0D10] text-zinc-100 font-sans">
@@ -253,9 +290,9 @@ html.sol .fchip.on{background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff
     <button data-t="salud" onclick="go('salud')" class="side-btn"><i data-lucide="syringe" class="w-5 h-5 shrink-0"></i><span>Salud</span></button>
     <button data-t="traq" onclick="go('traq')" class="side-btn"><i data-lucide="activity" class="w-5 h-5 shrink-0"></i><span>Traqueos</span></button>
     <button data-t="sol" onclick="go('sol')" class="side-btn"><i data-lucide="sun" class="w-5 h-5 shrink-0"></i><span>Al sol</span></button>
-    <button data-t="fin" onclick="go('fin')" class="side-btn"><i data-lucide="coins" class="w-5 h-5 shrink-0"></i><span>Finanzas</span></button>
     <button data-t="topes" onclick="go('topes')" class="side-btn"><i data-lucide="trophy" class="w-5 h-5 shrink-0"></i><span>Topes</span></button>
     <button data-t="listos" onclick="go('listos')" class="side-btn"><i data-lucide="award" class="w-5 h-5 shrink-0"></i><span>Listos</span></button>
+    <button data-t="cronograma" onclick="go('cronograma')" class="side-btn"><i data-lucide="calendar" class="w-5 h-5 shrink-0"></i><span>Cronograma</span></button>
     <button data-t="categorias" onclick="go('categorias')" class="side-btn"><i data-lucide="filter" class="w-5 h-5 shrink-0"></i><span>Categorías</span></button>
     <button data-t="cuido" onclick="go('cuido')" class="side-btn"><i data-lucide="heart" class="w-5 h-5 shrink-0"></i><span>Cuido</span></button>
     <button data-t="mi" onclick="go('mi')" class="side-btn"><i data-lucide="shield-check" class="w-5 h-5 shrink-0"></i><span>Mi Traba</span></button>
@@ -287,7 +324,7 @@ html.sol .fchip.on{background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff
     </div>
     <div class="relative mt-3 md:mt-0 md:flex-1 md:order-1 glow">
       <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 w-5 h-5"></i>
-      <input id="q" class="inp pl-11 pr-24 py-3.5" placeholder="Buscar por placa, nombre o jaula…" autocomplete="off" oninput="render()">
+      <input id="q" class="inp pl-11 pr-24 py-3.5" placeholder="Buscar por placa, nombre, jaula o actividad (sol, traqueo, tope)…" autocomplete="off" oninput="buscar()">
       <button id="btnFiltro" onclick="toggleBusq()" class="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-zinc-800 px-2.5 py-2 text-[11px] font-bold text-zinc-100 transition hover:bg-zinc-700" aria-haspopup="true" aria-expanded="false"><span id="filtroLabel">Todo</span><i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-400"></i></button>
       <div id="menuFiltro" class="hidden absolute left-0 right-0 top-[calc(100%+8px)] z-30 rounded-2xl border border-white/10 bg-[#15151a] p-2 shadow-2xl animate-modal">
         <p class="px-2 pb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">Criterio de búsqueda</p>
@@ -298,6 +335,13 @@ html.sol .fchip.on{background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff
         <button type="button" data-modo="color" class="filtro-opt" onclick="setModoBusq('color')"><i data-lucide="palette" class="w-4 h-4"></i>Colores</button>
         <button type="button" data-modo="linea" class="filtro-opt" onclick="setModoBusq('linea')"><i data-lucide="git-fork" class="w-4 h-4"></i>Linajes</button>
         <button type="button" data-modo="estado" class="filtro-opt" onclick="setModoBusq('estado')"><i data-lucide="list-checks" class="w-4 h-4"></i>Estados</button>
+        <hr class="my-1 border-white/5">
+        <p class="px-2 pb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">Actividad del cronograma</p>
+        <button type="button" data-modo="cron_sol" class="filtro-opt" onclick="setModoBusq('cron_sol')"><i data-lucide="sun" class="w-4 h-4"></i>Al sol</button>
+        <button type="button" data-modo="cron_traqueo" class="filtro-opt" onclick="setModoBusq('cron_traqueo')"><i data-lucide="activity" class="w-4 h-4"></i>Traqueo</button>
+        <button type="button" data-modo="cron_topes" class="filtro-opt" onclick="setModoBusq('cron_topes')"><i data-lucide="trophy" class="w-4 h-4"></i>Tope</button>
+        <button type="button" data-modo="cron_listos" class="filtro-opt" onclick="setModoBusq('cron_listos')"><i data-lucide="award" class="w-4 h-4"></i>Listo pelear</button>
+        <button type="button" data-modo="cron_descanso" class="filtro-opt" onclick="setModoBusq('cron_descanso')"><i data-lucide="minus" class="w-4 h-4"></i>Descanso</button>
       </div>
     </div>
   </div>
@@ -315,9 +359,9 @@ html.sol .fchip.on{background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff
     <button data-t="salud" onclick="go('salud')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="syringe" class="w-5 h-5"></i>Salud</button>
     <button data-t="traq" onclick="go('traq')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="activity" class="w-5 h-5"></i>Traqueo</button>
     <button data-t="sol" onclick="go('sol')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="sun" class="w-5 h-5"></i>Sol</button>
-    <button data-t="fin" onclick="go('fin')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="coins" class="w-5 h-5"></i>Finanzas</button>
     <button data-t="topes" onclick="go('topes')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="trophy" class="w-5 h-5"></i>Topes</button>
     <button data-t="listos" onclick="go('listos')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="award" class="w-5 h-5"></i>Listos</button>
+    <button data-t="cronograma" onclick="go('cronograma')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="calendar" class="w-5 h-5"></i>Crono</button>
     <button data-t="categorias" onclick="go('categorias')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="filter" class="w-5 h-5"></i>Categorías</button>
     <button data-t="cuido" onclick="go('cuido')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="heart" class="w-5 h-5"></i>Cuido</button>
     <button data-t="mi" onclick="go('mi')" class="nav-btn flex min-w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold"><i data-lucide="shield-check" class="w-5 h-5"></i>Mi Traba</button>
@@ -333,7 +377,7 @@ const E = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;',
 const KEY = 'TRABEROSRD_v1', FREE = 10, SECRET = 'CAMBIA-ESTA-CLAVE-ANTES-DE-VENDER';
 const WA_ADMIN = '18093775578'; // Cambia por tu número de WhatsApp (código de país + número)
 const SEXO = ['Gallo','Pollo','Gallina','Polla'];
-const COLOR = ['Giro','Indio','Cenizo','Canelo','Pinto','Blanco','Negro','Gallino'];
+const COLOR = ['Giro','Indio','Cenizo','Canelo','Pinto','Blanco','Negro','Gallino','Papujo','Jabao'];
 const CRESTA = ['Sierra','Rosa','Pava'];
 const ESTADO = ['En Cría/Levante','En Cuido','Disponible/Listo','Padrote','Gallina Madre','Vendido','Baja'];
 const TIPOS_TRAQ = ['General','Cardio / resistencia','Patas y fuerza','Alas','Cuello y ataque'];
@@ -412,10 +456,7 @@ function seed() {
     traqueos: [],
     sol: [],
     actividad: [],
-    fin: [
-      {id:'f1',tipo:'ingreso',monto:15000,concepto:'Venta de pollos',fecha:hoy()},
-      {id:'f2',tipo:'gasto',monto:4200,concepto:'Alimento',fecha:hoy()}
-    ],
+    planesSemanales: [],
     lic: {activa: false}
   };
 }
@@ -425,9 +466,9 @@ if (Array.isArray(db.aves)) db.aves.forEach(a => { a.peleas = recAve(a); });
 db.traqueos ||= [];
 db.sol ||= [];
 db.actividad ||= [];
-db.fin ||= [];
 db.salud ||= [];
 db.topes ||= [];
+db.planesSemanales ||= [];
 const save = () => localStorage.setItem(KEY, JSON.stringify(db));
 
 const PRUEBAS_FLAG = 'trabapro_limpio_pruebas_v1';
@@ -472,6 +513,12 @@ function limpiarPruebasManual() {
 
 let tab = 'home', cur = null, fotoTmp = null, filtroEstado = 'Todos', modoBusq = 'todo';
 let sidebarCompacto = true;
+let semanaActual = 1;
+let aveCronogramaFiltro = null;
+function setAveCronograma(id){ aveCronogramaFiltro = id; go('cronograma'); }
+function limpiarFiltroAveCronograma(){ aveCronogramaFiltro = null; render(); }
+window._cronFiltroAct = 'todos';
+function setFiltroAct(a){ window._cronFiltroAct = a; render(); }
 function toggleSidebar(){
   const s=$('sidebar');
   if(window.innerWidth<768){s.classList.toggle('sidebar-open');return;}
@@ -619,7 +666,8 @@ function render() {
   const v = $('view');
   if (cur && ave(cur)) { v.innerHTML = vistaAve(ave(cur)); return; }
   cur = null;
-  if (tab === 'home') v.innerHTML = q ? listaAves(q) : homeHTML();
+  if (tab === 'cronograma') v.innerHTML = cronogramaHTML();
+  else if (tab === 'home') v.innerHTML = q ? listaAves(q) : homeHTML();
   else if (tab === 'aves') v.innerHTML = listaAves(q);
   else if (q) v.innerHTML = resultadosBusqueda(q);
   else if (tab === 'salud') v.innerHTML = saludHTML();
@@ -630,7 +678,6 @@ function render() {
   else if (tab === 'categorias') v.innerHTML = categoriasHTML();
   else if (tab === 'cuido') v.innerHTML = cuidoHTML();
   else if (['peleados','identificar','crias','pollos','gallos','padrotes'].includes(tab)) v.innerHTML = categoriaMap[tab]();
-  else if (tab === 'fin') v.innerHTML = finHTML();
   else v.innerHTML = miTrabaHTML();
 }
 
@@ -767,11 +814,6 @@ function homeHTML() {
             <span class="quick-txt">Sacar al sol<span class="quick-sub">Iniciar o cerrar sesión</span></span>
             <span class="quick-tr"><i data-lucide="arrow-right" class="h-4 w-4"></i></span>
           </button>
-          <button type="button" class="quick-btn" onclick="formFin()">
-            <span class="quick-ic"><i data-lucide="coins" class="h-4 w-4"></i></span>
-            <span class="quick-txt">Registrar ingreso / gasto<span class="quick-sub">Movimientos del mes</span></span>
-            <span class="quick-tr"><i data-lucide="arrow-right" class="h-4 w-4"></i></span>
-          </button>
         </div>
       </section>
     </aside>
@@ -786,7 +828,7 @@ function resultadosBusqueda(q) {
   const topes = db.topes.filter(t => { const a = ave(t.ave); return hit(a?.placa, a?.nombre, t.linea, t.resultado); });
   const traqueos = db.traqueos.filter(t => { const a = ave(t.ave); return hit(a?.placa, a?.nombre, t.tipo); });
   const bloque = (ico, titulo, kids, vacio) => `<section class="card p-4 lg:p-5"><div class="mb-2 flex items-center justify-between gap-2"><h2 class="font-black flex items-center gap-2"><i data-lucide="${ico}" class="w-5 h-5 gold"></i>${titulo}</h2><span class="text-xs text-zinc-500">${kids.length}</span></div><div class="space-y-2">${kids || estadoVacio(ico, 'Sin resultados', vacio)}</div></section>`;
-  const avesKids = aves.slice(0, 6).map(a => `<button type="button" onclick="abrirFichaModal('${a.id}')" class="flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left transition hover:border-amber-500/40 hover:bg-white/[0.05]"><span class="min-w-0"><span class="block truncate text-sm font-bold">${E(a.placa)} · ${E(a.nombre || a.placa)}</span><span class="text-xs text-zinc-400">${E(a.sexo)} · ${E(a.estado)}</span></span><i data-lucide="arrow-right" class="h-4 w-4 shrink-0 text-zinc-500"></i></button>`).join('');
+  const avesKids = aves.slice(0, 6).map(a => `<button type="button" onclick="abrirFichaModal('${a.id}')" class="flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left transition hover:border-amber-500/40 hover:bg-white/[0.05]"><span class="min-w-0"><span class="block truncate text-sm font-bold">${E(a.placa)} · ${E(a.nombre || a.placa)}</span><span class="text-xs text-zinc-400">${E(a.sexo)} · ${E(a.estado)}</span></span><div class="flex items-center gap-1.5"><button type="button" onclick="event.stopPropagation();abrirFichaModal('${a.id}')" class="text-xs text-zinc-400 hover:text-amber-400" title="Ver ficha"><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button><button type="button" onclick="event.stopPropagation();setAveCronograma('${a.id}')" class="text-xs text-amber-400 hover:text-amber-300" title="Ver plan semanal"><i data-lucide="calendar" class="w-3.5 h-3.5"></i></button></div></button>`).join('');
   const saludKids = salud.slice(0, 5).map(s => { const a = ave(s.ave); return `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-3"><p class="text-sm font-bold">${E(a?.placa || '—')} · ${E(s.nombre)}</p><p class="text-xs text-zinc-400">${E(s.tipo)} · ${s.fecha}${s.proxima ? ' · próxima ' + s.proxima : ''}</p></div>`; }).join('');
   const topesKids = topes.slice(0, 5).map(t => { const a = ave(t.ave); return `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-3"><p class="text-sm font-bold">${E(a?.placa || '—')} · ${E(fmtPeso(t.libras))} · ${E(fmtTiempo(t.tiempo))}</p><p class="text-xs text-zinc-400">${E(t.resultado)} · ${E(t.linea || '—')}</p></div>`; }).join('');
   const traqKids = traqueos.slice(0, 5).map(t => { const a = ave(t.ave); return `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-3"><p class="text-sm font-bold">${E(a?.placa || '—')} · ${E(t.tipo)}</p><p class="text-xs text-zinc-400">${t.minutos} min · ${t.fecha}${t.notas ? ' · ' + E(t.notas) : ''}</p></div>`; }).join('');
@@ -812,7 +854,12 @@ function listaAves(q) {
     estado: ['estado']
   };
   const campos = CAMPOS[modoBusq] || CAMPOS.todo;
-  const base = db.aves.filter(a => !q || campos.map(k => a[k] || '').join(' ').toLowerCase().includes(q));
+  const actividadCron = modoBusq.startsWith('cron_') ? modoBusq.slice(5) : null;
+  const base = db.aves.filter(a => {
+    if (actividadCron && !aveTieneActividad(a.id, semanaActual, actividadCron)) return false;
+    if (!q) return true;
+    return campos.map(k => a[k] || '').join(' ').toLowerCase().includes(q);
+  });
   const CATS = [
     ['Todos', () => true],
     ['Padrotes', a => a.estado === 'Padrote'],
@@ -898,6 +945,22 @@ function abrirFichaModal(id) {
     <div class="mt-4">
       <h4 class="mb-1 font-bold gold">Traqueos</h4>
       ${tq.length ? tq.map(t => item(`${E(t.fecha)} · ${E(t.tipo)}`, `${t.minutos} min${t.peso ? ' · ' + E(t.peso) + ' lb' : ''}${t.energia ? ' · Energía ' + E(t.energia) + '/5' : ''}${t.notas ? ' · ' + E(t.notas) : ''}`)).join('') : '<p class="py-2 text-sm text-zinc-400">Sin traqueos registrados.</p>'}
+    </div>
+    <div class="mt-4">
+      <h4 class="mb-1 font-bold gold">Cronograma de la semana</h4>
+      <div class="flex gap-2">
+        ${DIAS_CORTO.map((d, i) => {
+          const p = planeDe(semanaActual, a.id, i);
+          const act = p ? p.actividad : null;
+          return `<div class="flex-1 min-w-0">
+            <div class="rounded-xl border border-white/10 ${act ? bgActividad(act) : 'bg-zinc-900/30'} p-2 text-center">
+              <div class="text-[10px] uppercase tracking-wide text-zinc-500 mb-1">${d}</div>
+              ${act ? `<span class="text-xs font-bold ${colorActividad(act)}">${etiquetaActividad(act)}</span>` : '<span class="text-[10px] text-zinc-500">—</span>'}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      ${!DIAS_CORTO.some((_, i) => planeDe(semanaActual, a.id, i)) ? '<p class="py-2 text-sm text-zinc-400 mt-2">Sin cronograma registrado.</p>' : ''}
     </div>
     <div class="mt-4">
       <h4 class="mb-1 font-bold gold">Notas</h4>
@@ -1137,11 +1200,14 @@ function guardarTope() {
 const hace7 = () => { const d = new Date(); d.setDate(d.getDate() - 6); return d.toISOString().slice(0, 10); };
 
 function traqueosHTML() {
-  const lista = [...db.traqueos].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+  const idsSemana = avesPlanificadasPara(semanaActual, 'traqueos');
+  let lista = [...db.traqueos].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+  if (idsSemana.size > 0) lista = lista.filter(t => idsSemana.has(t.ave));
   const sem = lista.filter(t => t.fecha >= hace7());
   const minSem = sem.reduce((s, t) => s + Number(t.minutos || 0), 0);
   const avesSem = new Set(sem.map(t => t.ave)).size;
-  return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Traqueos</h2>
+  const filtroBadge = idsSemana.size > 0 ? `<span class="text-xs font-bold text-amber-400 ml-2">Semana ${semanaActual}</span>` : '';
+  return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Traqueos${filtroBadge}</h2>
   <button class="btn lg:w-auto" onclick="formTraqueo()">+ Registrar traqueo</button></div>
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${stat('Traqueos (7 días)', sem.length)}${stat('Minutos (7 días)', minSem)}${stat('Aves trabajadas (7 días)', avesSem)}</div>
   <div class="grid gap-3 lg:grid-cols-2">
@@ -1155,7 +1221,7 @@ function traqueosHTML() {
       </div>
       <button onclick="borrarRegistro('traqueos','${t.id}')" class="btn danger !px-3 !py-2 text-xs shrink-0">Eliminar</button>
     </div>`;
-  }).join('') || estadoVacio('activity', 'Sin traqueos', 'Registra traqueos para medir tiempos, peso y energía de tus aves.')}
+  }).join('') || (idsSemana.size > 0 ? estadoVacio('activity', 'Sin traqueos esta semana', `No hay traqueos programados para la Semana ${semanaActual}.`) : estadoVacio('activity', 'Sin traqueos', 'Registra traqueos para medir tiempos, peso y energía de tus aves.'))}
   </div>`;
 }
 
@@ -1205,14 +1271,18 @@ const solActivas = () => db.sol.filter(s => !s.fin);
 const minutosEntre = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000));
 
 function solHTML() {
-  const activas = solActivas().sort((a, b) => a.inicio < b.inicio ? -1 : 1);
-  const terminadas = db.sol.filter(s => s.fin).sort((a, b) => (b.fin || '').localeCompare(a.fin || ''));
+  const idsSemana = avesPlanificadasPara(semanaActual, 'sol');
+  let activas = solActivas().sort((a, b) => a.inicio < b.inicio ? -1 : 1);
+  if (idsSemana.size > 0) activas = activas.filter(s => idsSemana.has(s.ave));
+  let terminadas = db.sol.filter(s => s.fin).sort((a, b) => (b.fin || '').localeCompare(a.fin || ''));
+  if (idsSemana.size > 0) terminadas = terminadas.filter(s => idsSemana.has(s.ave));
   const minHoy = terminadas
     .filter(s => s.inicio.slice(0, 10) === hoy())
     .reduce((t, s) => t + minutosEntre(s.inicio, s.fin), 0);
   const sesionesHoy = db.sol.filter(s => s.inicio.slice(0, 10) === hoy()).length;
+  const filtroBadge = idsSemana.size > 0 ? `<span class="text-xs font-bold text-amber-400 ml-2">Semana ${semanaActual}</span>` : '';
 
-  return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Sacar al sol</h2>
+  return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Sacar al sol${filtroBadge}</h2>
   <button class="btn lg:w-auto" onclick="formSol()"><i data-lucide="sun" class="w-4 h-4"></i>Sacar al sol</button></div>
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${stat('Al sol ahora', activas.length)}${stat('Sesiones hoy', sesionesHoy)}${stat('Minutos hoy', minHoy)}</div>
   <h3 class="font-black text-lg mt-2">Ahora al sol</h3>
@@ -1221,14 +1291,14 @@ function solHTML() {
     const a = ave(s.ave);
     const mins = s.minutos != null ? s.minutos : minutosEntre(s.inicio, new Date().toISOString());
     const hora = new Date(s.inicio).toLocaleTimeString('es-DO', {hour: '2-digit', minute: '2-digit'});
-    return `<div class="card p-3 flex justify-between items-center gap-3 border-amber-500/30">
+    return `<div class="card p-3 flex justify-between items-center gap-3 border-amber-500/30 cursor-pointer" onclick="finSol('${s.id}')" role="button" tabindex="0">
       <div class="min-w-0">
         <p class="font-bold text-sm clamp-2">${E(a ? a.placa + ' · ' + a.nombre : 'Ave eliminada')}</p>
         <p class="mono text-xs text-zinc-400">Desde ${hora} · <span class="gold font-bold">${mins} min</span> · ${E(s.clima)}${s.temp ? ' · ' + E(s.temp) + '°C' : ''}${s.lugar ? ' · ' + E(s.lugar) : ''}</p>
       </div>
-      <button onclick="finSol('${s.id}')" class="btn shrink-0 !px-3.5 !py-2.5 text-xs">Regresar a jaula</button>
+      <span class="text-xs font-bold text-amber-400">Cogió sol</span>
     </div>`;
-  }).join('') || estadoVacio('sun', 'Ningún ave al sol', 'Saca aves al sol desde el botón “Sacar al sol” para registrar su sesión.')}
+  }).join('') || (idsSemana.size > 0 ? estadoVacio('sun', 'Ningún ave al sol esta semana', `No hay aves programadas al sol para la Semana ${semanaActual}.`) : estadoVacio('sun', 'Ningún ave al sol', 'Saca aves al sol desde el botón “Sacar al sol” para registrar su sesión.'))}
   </div>
   <h3 class="font-black text-lg mt-2">Historial</h3>
   <div class="grid gap-3 lg:grid-cols-2">
@@ -1241,7 +1311,7 @@ function solHTML() {
       </div>
       <button onclick="borrarRegistro('sol','${s.id}')" class="btn danger !px-3 !py-2 text-xs shrink-0">Eliminar</button>
     </div>`;
-  }).join('') || estadoVacio('history', 'Sin sesiones terminadas', 'Cuando regreses una ave a su jaula, la sesión aparecerá aquí.')}
+  }).join('') || (idsSemana.size > 0 ? estadoVacio('history', 'Sin sesiones esta semana', `No hay sesiones de sol para la Semana ${semanaActual}.`) : estadoVacio('history', 'Sin sesiones terminadas', 'Haz clic en una ave al sol para marcar que cogió sol y que aparezca aquí.'))}
   </div>`;
 }
 
@@ -1257,7 +1327,7 @@ function formSol() {
     </div>
     <input id="so_lugar" class="inp" placeholder="Lugar (patio, techo, jaula grande…)">
     <input id="so_min" type="number" min="0" class="inp" placeholder="Minutos (opcional)">
-    <p class="text-xs text-zinc-400">Se registra la hora actual como inicio. Al regresarla a jaula se calcula la duración.</p>
+    <p class="text-xs text-zinc-400">Se registra la hora actual como inicio. Haz clic en la ave al sol para marcar que cogió sol.</p>
     <button class="btn w-full" onclick="guardarSol()">Iniciar sesión al sol</button>
     <button class="w-full text-zinc-400" onclick="closeM()">Cancelar</button></div>`);
 }
@@ -1296,11 +1366,14 @@ function borrarRegistro(col, id) {
 
 /* ---------- TOPES ---------- */
 function topesHTML() {
-  const lista = [...db.topes].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+  const idsSemana = avesPlanificadasPara(semanaActual, 'topes');
+  let lista = [...db.topes].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+  if (idsSemana.size > 0) lista = lista.filter(t => idsSemana.has(t.ave));
   const ganadas = lista.filter(t => t.resultado === 'Ganada').length;
   const perdidas = lista.filter(t => t.resultado === 'Perdida').length;
   const tablas = lista.filter(t => t.resultado === 'Tabla').length;
-  return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Topes / Peleas</h2>
+  const filtroBadge = idsSemana.size > 0 ? `<span class="text-xs font-bold text-amber-400 ml-2">Semana ${semanaActual}</span>` : '';
+  return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Topes / Peleas${filtroBadge}</h2>
   <button class="btn lg:w-auto" onclick="formTope()">+ Registrar tope</button></div>
   <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
     ${stat('Total topes', lista.length)}${stat('Ganadas', ganadas, 'text-green-400')}${stat('Perdidas', perdidas, 'text-red-400')}${stat('Tablas', tablas, 'text-amber-400')}
@@ -1318,19 +1391,22 @@ function topesHTML() {
       <span class="mono ${t.resultado === 'Ganada' ? 'text-green-400' : t.resultado === 'Perdida' ? 'text-red-400' : 'text-amber-400'} font-bold shrink-0">${t.resultado}</span>
       <button onclick="borrarRegistro('topes','${t.id}')" class="btn danger !px-3 !py-2 text-xs shrink-0 mt-2 sm:mt-0">Eliminar</button>
     </div>`;
-  }).join('') || estadoVacio('trophy', 'Sin topes', 'Registra un tope para comenzar el historial de peleas y el seguimiento de líneas.')}
+  }).join('') || (idsSemana.size > 0 ? estadoVacio('trophy', 'Sin topes esta semana', `No hay topes programados para la Semana ${semanaActual}.`) : estadoVacio('trophy', 'Sin topes', 'Registra un tope para comenzar el historial de peleas y el seguimiento de líneas.'))}
   </div>`;
 }
 
 function listosHTML() {
-  const lista = db.aves.filter(a => /Disponible|Listo|Padrote/.test(a.estado) && a.estado !== 'Baja').sort((x, y) => x.nombre.localeCompare(y.nombre));
-  return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Gallos Listos para Pelear</h2>
+  const idsSemana = avesPlanificadasPara(semanaActual, 'listos');
+  let lista = db.aves.filter(a => /Disponible|Listo|Padrote/.test(a.estado) && a.estado !== 'Baja').sort((x, y) => x.nombre.localeCompare(y.nombre));
+  if (idsSemana.size > 0) lista = lista.filter(a => idsSemana.has(a.id));
+  const filtroBadge = idsSemana.size > 0 ? `<span class="text-xs font-bold text-amber-400 ml-2">Semana ${semanaActual}</span>` : '';
+  return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Gallos Listos para Pelear${filtroBadge}</h2>
   <button class="btn lg:w-auto" onclick="go('aves')"><i data-lucide="arrow-right" class="w-3 h-3 shrink-0"></i>Ver catálogo completo</button></div>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
     ${stat('Listos / Padrotes', lista.length, 'text-amber-400')}
   </div>
   <div class="birds-grid grid gap-3 lg:gap-4">
-  ${lista.map(a => tarjetaAveHTML(a, 'plate-badge')).join('') || estadoVacio('award', 'Sin gallos listos', 'Cambia el estado a "Disponible/Listo" o "Padrote" desde la ficha del ave para aparecer aquí.')}
+  ${lista.map(a => tarjetaAveHTML(a, 'plate-badge')).join('') || (idsSemana.size > 0 ? estadoVacio('award', 'Sin gallos listos esta semana', `No hay gallos programados para pelear en la Semana ${semanaActual}.`) : estadoVacio('award', 'Sin gallos listos', 'Cambia el estado a "Disponible/Listo" o "Padrote" desde la ficha del ave para aparecer aquí.'))}
   </div>`;
 }
 
@@ -1381,36 +1457,6 @@ const categoriaMap = {
 
 function cuidoHTML() { return categoriaAveHTML('En Cuido · Preparación para Pelear', a => a.estado === 'En Cuido', 'No hay aves en cuido. Cambia el estado a "En Cuido" desde la ficha del ave.'); }
 
-function finHTML() {
-  const mes = hoy().slice(0, 7);
-  const m = db.fin.filter(f => f.fecha.startsWith(mes));
-  const ing = m.filter(f => f.tipo === 'ingreso').reduce((s, f) => s + Number(f.monto), 0);
-  const gas = m.filter(f => f.tipo === 'gasto').reduce((s, f) => s + Number(f.monto), 0);
-  return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Finanzas del mes</h2>
-  <button class="btn lg:w-auto" onclick="formFin()">+ Registrar ingreso / gasto</button></div>
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${stat('Ingresos', fmt(ing), 'text-green-400')}${stat('Gastos', fmt(gas), 'text-red-400')}${stat('Balance', fmt(ing - gas))}</div>
-  <div class="grid gap-3 lg:grid-cols-2">
-  ${m.sort((a, b) => a.fecha < b.fecha ? 1 : -1).map(f => `<div class="card p-3 flex justify-between gap-2"><div class="min-w-0"><p class="font-bold text-sm clamp-2">${E(f.concepto)}</p><p class="mono text-xs text-zinc-400">${f.fecha}</p></div><span class="mono ${f.tipo === 'ingreso' ? 'text-green-400' : 'text-red-400'} font-bold shrink-0">${f.tipo === 'ingreso' ? '+' : '−'}${fmt(f.monto)}</span></div>`).join('') || estadoVacio('coins', 'Sin movimientos este mes', 'Registra ingresos y gastos para ver el balance y el historial del mes.')}
-  </div>`;
-}
-function formFin() {
-  modal(`<h3 class="font-black text-lg mb-3">Movimiento</h3><div class="space-y-3">
-    <select id="x_tipo" class="inp"><option value="ingreso">Ingreso</option><option value="gasto">Gasto</option></select>
-    <input id="x_monto" type="number" min="0" class="inp" placeholder="Monto (RD$)">
-    <input id="x_concepto" class="inp" placeholder="Concepto (venta, alimento, gallero…)">
-    <input id="x_fecha" type="date" class="inp" value="${hoy()}">
-    <button class="btn w-full" onclick="guardarFin()">Guardar</button>
-    <button class="w-full text-zinc-400" onclick="closeM()">Cancelar</button></div>`);
-}
-function guardarFin() {
-  const monto = Number($('x_monto').value), concepto = $('x_concepto').value.trim();
-  if (!monto || !concepto) return toast('⚠️ Monto y concepto son obligatorios', 'err');
-  const f = {id: 'f' + Date.now(), tipo: $('x_tipo').value, monto, concepto, fecha: $('x_fecha').value};
-  db.fin.push(f);
-  logActividad('fin', `${f.tipo === 'ingreso' ? 'Ingreso' : 'Gasto'}: ${f.concepto}`, fmt(f.monto));
-  save(); closeM(); toast('✅ Movimiento guardado'); render();
-}
-
 function miTrabaHTML() {
   return `<div class="grid gap-4 lg:grid-cols-2 items-start">
   <div class="card p-4 space-y-2"><label class="text-xs text-zinc-400">Nombre de tu traba</label>
@@ -1421,11 +1467,6 @@ function miTrabaHTML() {
       <button class="btn alt" onclick="paywall()">Tengo código</button>
     </div>`}
   </div>
-  <div class="card p-4 grid gap-3">
-    <button class="btn" onclick="exportar()">⬇️ Exportar respaldo JSON</button>
-    <label class="btn cursor-pointer">⬆️ Importar respaldo<input type="file" accept="application/json" class="hidden" onchange="importar(this)"></label>
-    <button class="btn wa" onclick="backupWA()">📲 Enviar copia de seguridad a mi WhatsApp</button>
-  </div>
   <div class="card p-4 space-y-2">
     <p class="font-bold">Datos de prueba</p>
     <p class="text-xs text-zinc-400">Elimina aves de demostración y las que contengan test/prueba/playwright en su nombre, placa o notas, junto con sus registros. Tus otras aves no se borran.</p>
@@ -1433,39 +1474,6 @@ function miTrabaHTML() {
   </div>
   <button class="w-full text-red-400 text-sm lg:self-center" onclick="if(confirm('¿Borrar todos los datos?')){localStorage.removeItem(KEY);location.reload()}">Restablecer datos</button>
   </div>`;
-}
-
-function exportarRaw() {
-  const b = new Blob([JSON.stringify(db, null, 2)], {type: 'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(b); a.download = `traberos-rd-${hoy()}.json`; a.click();
-  toast('💾 Respaldo listo');
-}
-function exportar() {
-  if (!db.lic.activa) return paywall();
-  exportarRaw();
-}
-function importar(inp) {
-  const r = new FileReader();
-  r.onload = () => {
-    try {
-      const d = JSON.parse(r.result);
-      if (!Array.isArray(d.aves)) throw new Error();
-      d.aves.forEach(a => { a.peleas = recAve(a); });
-      d.traqueos ||= [];
-      d.sol ||= [];
-      d.actividad ||= [];
-      d.fin ||= [];
-      db = d; save(); toast('✅ Datos importados'); render();
-    } catch { toast('❌ Archivo no válido'); }
-  };
-  r.readAsText(inp.files[0]);
-}
-function backupWA() {
-  if (!db.lic.activa) return paywall();
-  exportarRaw();
-  setTimeout(() => window.open('https://wa.me/?text=' + encodeURIComponent(
-    'Copia de seguridad de Traberos RD. Adjunta el archivo que acaba de descargarse y envíatelo a ti mismo.'), '_blank'), 600);
 }
 
 // Licencias: verificación local (para producción, valida en un servidor/backend).
@@ -1660,7 +1668,7 @@ function toggleSol() {
   const on = document.documentElement.classList.toggle('sol');
   localStorage.setItem('trabapro_sol', on ? '1' : '0');
 }
-const MODO_BUSQ = {todo: 'Todo', placa: 'Placas', nombre: 'Nombres', jaula: 'Jaulas', color: 'Colores', linea: 'Linajes', estado: 'Estados'};
+const MODO_BUSQ = {todo: 'Todo', placa: 'Placas', nombre: 'Nombres', jaula: 'Jaulas', color: 'Colores', linea: 'Linajes', estado: 'Estados', cron_sol: 'Al sol', cron_traqueo: 'Traqueo', cron_topes: 'Tope', cron_listos: 'Listo pelear', cron_descanso: 'Descanso'};
 function setModoBusq(m) {
   modoBusq = MODO_BUSQ[m] ? m : 'todo';
   $('filtroLabel').textContent = MODO_BUSQ[modoBusq];
@@ -1675,12 +1683,192 @@ function toggleBusq() {
   m.classList.toggle('hidden', !abre);
   $('btnFiltro').setAttribute('aria-expanded', abre ? 'true' : 'false');
 }
+function norm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
+function detectarActividad(q){
+  const n = norm(q);
+  if(n==='sol'||n==='alsol'||n==='al sol'||n==='s') return 'sol';
+  if(n==='traqueo'||n==='t') return 'traqueo';
+  if(n==='tope') return 'topes';
+  if(n==='listo'||n==='listopelear'||n==='listo pelear'||n==='l') return 'listos';
+  if(n==='descanso'||n==='d') return 'descanso';
+  return null;
+}
+function aveTieneActividad(aveId, semana, actividad){
+  for(let d=0; d<7; d++){
+    const p = planeDe(semana, aveId, d);
+    if(p && p.actividad === actividad) return true;
+  }
+  return false;
+}
+function buscar(){
+  const q = $('q').value;
+  const det = q ? detectarActividad(q) : null;
+  if(det){
+    modoBusq = 'cron_' + det;
+    $('filtroLabel').textContent = MODO_BUSQ['cron_' + det] || det;
+    document.querySelectorAll('#menuFiltro [data-modo]').forEach(b => b.classList.toggle('on', b.dataset.modo === modoBusq));
+  } else if(modoBusq.startsWith('cron_')){
+    modoBusq = 'todo';
+    $('filtroLabel').textContent = 'Todo';
+    document.querySelectorAll('#menuFiltro [data-modo]').forEach(b => b.classList.toggle('on', b.dataset.modo === 'todo'));
+  }
+  render();
+}
 function limpiarBusq() {
   $('q').value = '';
   modoBusq = 'todo';
   $('filtroLabel').textContent = 'Todo';
   document.querySelectorAll('#menuFiltro [data-modo]').forEach(b => b.classList.toggle('on', b.dataset.modo === 'todo'));
   render();
+}
+
+/* ---------- PLANIFICADOR SEMANAL ---------- */
+const DIAS_SEMANA = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const DIAS_CORTO = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+
+function setSemana(s){ semanaActual = s; render(); }
+
+function planesDeSemana(semana){
+  return db.planesSemanales.filter(p => p.semana == semana);
+}
+function planeDe(semana, aveId, dia){
+  return db.planesSemanales.find(p => p.semana == semana && p.ave === aveId && p.dia == dia);
+}
+function avesPlanificadasPara(semana, actividad){
+  return new Set(db.planesSemanales.filter(p => p.semana == semana && p.actividad === actividad).map(p => p.ave));
+}
+function avesActivasParaPlan(){
+  return db.aves.filter(a => a.estado !== 'Baja' && a.estado !== 'Vendido');
+}
+function etiquetaActividad(a){
+  const map = {topes:'Topes', traqueos:'Traqueos', sol:'Al sol', listos:'Listos para Pelear', descanso:'Descanso'};
+  return map[a] || a;
+}
+function colorActividad(a){
+  const map = {topes:'text-amber-400', traqueos:'text-sky-400', sol:'text-yellow-400', listos:'text-red-400', descanso:'text-zinc-500'};
+  return map[a] || 'text-zinc-400';
+}
+function bgActividad(a){
+  const map = {topes:'bg-amber-500/15 border-amber-500/30', traqueos:'bg-sky-500/15 border-sky-500/30', sol:'bg-yellow-500/15 border-yellow-500/30', listos:'bg-red-500/15 border-red-500/30', descanso:'bg-zinc-800/40 border-zinc-700/50'};
+  return map[a] || 'bg-zinc-800/10 border-zinc-700/30';
+}
+
+function abrirModalPlan(semana, aveId, dia){
+  const p = planeDe(semana, aveId, dia);
+  const a = ave(aveId);
+  const acts = [
+    {v:'sol', t:'Al sol'},
+    {v:'traqueos', t:'Traqueo'},
+    {v:'topes', t:'Tope'},
+    {v:'listos', t:'Listo para pelear'},
+    {v:'descanso', t:'Descanso'}
+  ];
+  modal(`
+    <h3 class="font-black text-lg mb-3">${p ? 'Editar día' : 'Asignar actividad'}</h3>
+    <p class="text-xs text-zinc-400 mb-3">${a ? E(a.placa) + ' · ' + E(a.nombre) : 'Ave'} — ${DIAS_SEMANA[dia]} · Semana ${semana}</p>
+    <div class="space-y-3">
+      <div class="grid grid-cols-2 gap-2">
+        ${acts.map(o => `<button type="button" onclick="guardarPlan(${semana}, '${aveId}', ${dia}, '${o.v}');closeM()" class="px-3 py-2 rounded-xl border ${p && p.actividad === o.v ? 'border-amber-500 bg-amber-500/20 text-amber-300' : 'border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/20 hover:text-white transition'} text-xs font-bold">${o.t}</button>`).join('')}
+      </div>
+      ${p ? `<button type="button" onclick="eliminarPlan(${semana}, '${aveId}', ${dia});closeM()" class="w-full text-xs text-red-400 hover:text-red-300 border-b border-red-500/20 pb-1">Quitar actividad de este día</button>` : ''}
+      <button class="w-full text-zinc-400 text-xs mt-2" onclick="closeM()">Cancelar</button>
+    </div>`);
+}
+function guardarPlan(semana, aveId, dia, actividad){
+  const existente = planeDe(semana, aveId, dia);
+  if (existente) {
+    existente.actividad = actividad;
+  } else {
+    db.planesSemanales.push({id: 'pl' + Date.now(), semana, ave: aveId, dia, actividad});
+  }
+  save(); toast('✅ Plan guardado'); render();
+}
+function eliminarPlan(semana, aveId, dia){
+  db.planesSemanales = db.planesSemanales.filter(p => !(p.semana == semana && p.ave === aveId && p.dia == dia));
+  save(); toast('🗑️ Quitado'); render();
+}
+
+function cronogramaHTML(){
+  const s = semanaActual;
+  let aves = avesActivasParaPlan();
+  if (aveCronogramaFiltro) {
+    aves = aves.filter(a => a.id === aveCronogramaFiltro);
+  }
+  const planes = planesDeSemana(s);
+
+  const filas = aves.map(a => {
+    const celdas = DIAS_CORTO.map((_, d) => {
+      const p = planeDe(s, a.id, d);
+      const act = p ? p.actividad : null;
+      return `<td class="h-14 border-t border-white/5 ${act ? bgActividad(act) : 'bg-zinc-900/30 hover:bg-white/[0.03] transition cursor-pointer'} text-center cursor-pointer" onclick="abrirModalPlan(${s}, '${a.id}', ${d})" title="${act ? etiquetaActividad(act) : 'Asignar actividad'}">
+        ${act ? `<span class="text-xs font-bold ${colorActividad(act)}">${act.charAt(0).toUpperCase()}</span>` : `<span class="text-[10px] text-zinc-600">+</span>`}
+      </td>`;
+    }).join('');
+    return `<tr>
+      <td class="px-3 py-2 min-w-[120px]">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 shrink-0 rounded-lg overflow-hidden border border-white/10 bg-zinc-900">${a.foto && !/^data:image\/svg\+xml/i.test(a.foto) ? `<img src="${a.foto}" class="w-full h-full object-cover">` : `<i data-lucide="bird" class="w-4 h-4 text-zinc-500"></i>`}</div>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-zinc-100 truncate">${E(a.placa)}</p>
+            <p class="text-[10px] text-zinc-500 truncate">${E(a.nombre || '')}</p>
+          </div>
+        </div>
+      </td>
+      ${celdas}
+    </tr>`;
+  }).join('');
+
+  const headerDias = DIAS_CORTO.map((d, i) => `<th class="px-2 py-2 text-[10px] font-bold text-zinc-400 uppercase tracking-wider text-center border-b border-white/10">${d}</th>`).join('');
+  const aveFiltrada = aveCronogramaFiltro ? aves[0] : null;
+
+  return `
+    <div class="space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="font-black text-xl">${aveFiltrada ? 'Plan Semanal · ' + E(aveFiltrada.placa) + ' · ' + E(aveFiltrada.nombre) : 'PLAN SEMANAL DE PREPARACIÓN'}</h2>
+          ${aveFiltrada ? `<button onclick="limpiarFiltroAveCronograma()" class="text-xs text-zinc-400 hover:text-white underline">Ver todas las aves</button>` : ''}
+        </div>
+        <button onclick="go('home')" class="text-zinc-400 flex items-center gap-1 text-xs font-semibold"><i data-lucide="arrow-left" class="w-4 h-4"></i>Volver</button>
+      </div>
+
+      <div class="semana-selector">
+        ${[1,2,3,4,5,6,7,8].map(n => {
+          const actual = n === s;
+          return `<button type="button" class="semana-btn ${actual ? 'activo' : ''}" onclick="setSemana(${n})">Semana ${n}${actual ? ' <span class="etq-actual">· Actual</span>' : ''}</button>`;
+        }).join('')}
+      </div>
+
+      <div class="overflow-x-auto border border-white/10 rounded-xl bg-zinc-900/40">
+        <table class="min-w-full border-collapse text-left">
+          <thead class="sticky top-0 bg-[#0D0D10]/90 backdrop-blur">
+            <tr>
+              <th class="px-3 py-3 text-[10px] font-bold text-zinc-400 uppercase tracking-wider border-b border-white/10">Ave</th>
+              ${headerDias}
+            </tr>
+          </thead>
+          <tbody>
+            ${filas || '<tr><td colspan="8" class="text-center text-zinc-500 py-10">No hay aves registradas.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
+        <div class="flex items-center gap-2 px-3 py-2 rounded-xl border border-white/10 bg-white/[0.03]">
+          <span class="w-2 h-2 rounded-full bg-yellow-400"></span><span class="text-[11px] font-bold text-zinc-300">Al sol</span>
+        </div>
+        <div class="flex items-center gap-2 px-3 py-2 rounded-xl border border-white/10 bg-white/[0.03]">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span><span class="text-[11px] font-bold text-zinc-300">Traqueo</span>
+        </div>
+        <div class="flex items-center gap-2 px-3 py-2 rounded-xl border border-white/10 bg-white/[0.03]">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span><span class="text-[11px] font-bold text-zinc-300">Tope</span>
+        </div>
+        <div class="flex items-center gap-2 px-3 py-2 rounded-xl border border-white/10 bg-white/[0.03]">
+          <span class="w-2 h-2 rounded-full bg-red-500"></span><span class="text-[11px] font-bold text-zinc-300">Listo pelear</span>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-zinc-500">Haz clic en una celda vacía para asignar una actividad, o en una con actividad para editarla.</p>
+    </div>`;
 }
 
 const _render = render;
