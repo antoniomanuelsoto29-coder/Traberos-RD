@@ -601,7 +601,15 @@ function modal(h) {
 }
 const closeM = () => { $('m').innerHTML = ''; };
 
-function go(t) { tab = t; cur = null; render(); window.scrollTo(0, 0); }
+function go(t) {
+  tab = t; cur = null;
+  modoBusq = 'todo';
+  $('filtroLabel').textContent = 'Todo';
+  document.querySelectorAll('#menuFiltro [data-modo]').forEach(b => b.classList.toggle('on', b.dataset.modo === 'todo'));
+  if ($('q')) $('q').value = '';
+  const m = $('menuFiltro'); if (m && !m.classList.contains('hidden')) m.classList.add('hidden');
+  render(); window.scrollTo(0, 0);
+}
 function setFiltro(f) { filtroEstado = f; render(); }
 function abrir(id) { cur = id; render(); window.scrollTo(0, 0); }
 
@@ -664,12 +672,13 @@ function render() {
   });
   const q = $('q').value.trim().toLowerCase();
   const v = $('view');
+  const esCron = modoBusq.startsWith('cron_');
   if (cur && ave(cur)) { v.innerHTML = vistaAve(ave(cur)); return; }
   cur = null;
   if (tab === 'cronograma') v.innerHTML = cronogramaHTML();
-  else if (tab === 'home') v.innerHTML = q ? listaAves(q) : homeHTML();
+  else if (tab === 'home') v.innerHTML = (q || esCron) ? listaAves(q) : homeHTML();
   else if (tab === 'aves') v.innerHTML = listaAves(q);
-  else if (q) v.innerHTML = resultadosBusqueda(q);
+  else if (q && !esCron) v.innerHTML = resultadosBusqueda(q);
   else if (tab === 'salud') v.innerHTML = saludHTML();
   else if (tab === 'traq') v.innerHTML = traqueosHTML();
   else if (tab === 'sol') v.innerHTML = solHTML();
@@ -857,6 +866,7 @@ function listaAves(q) {
   const actividadCron = modoBusq.startsWith('cron_') ? modoBusq.slice(5) : null;
   const base = db.aves.filter(a => {
     if (actividadCron && !aveTieneActividad(a.id, semanaActual, actividadCron)) return false;
+    if (actividadCron) return true;
     if (!q) return true;
     return campos.map(k => a[k] || '').join(' ').toLowerCase().includes(q);
   });
