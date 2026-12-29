@@ -418,6 +418,15 @@ const SEXO = ['Gallo','Pollo','Gallina','Polla'];
 const COLOR = ['Giro','Indio','Cenizo','Canelo','Pinto','Blanco','Negro','Gallino','Papujo','Jabao'];
 const CRESTA = ['Sierra','Rosa','Pava'];
 const ESTADO = ['En Cría/Levante','En Cuido','Disponible/Listo','Padrote','Gallina Madre','Vendido','Baja'];
+const CLASIFICACIONES = ['Especial','Bueno','Regular','Descarte'];
+const CLASIF_STYLE = {
+  'Especial': 'border-amber-400/45 bg-amber-500/15 text-amber-300',
+  'Bueno': 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300',
+  'Regular': 'border-sky-500/35 bg-sky-500/15 text-sky-300',
+  'Descarte': 'border-zinc-500/35 bg-zinc-500/15 text-zinc-300'
+};
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const badgeClasif = c => c && CLASIFICACIONES.includes(c) ? `<span class="chip !py-0.5 !px-2 text-[10px] ${CLASIF_STYLE[c] || ''}">${E(c)}</span>` : '';
 const TIPOS_TRAQ = ['General','Cardio / resistencia','Patas y fuerza','Alas','Cuello y ataque'];
 const CLIMAS = ['Soleado','Parcial','Nublado'];
 const IMG = t => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#2a2a2f"/><text x="100" y="128" font-size="90" text-anchor="middle">${t}</text></svg>`);
@@ -425,16 +434,117 @@ const fechaLocal = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
 const hoy = () => fechaLocal(new Date());
 const fmt = n => 'RD$ ' + Number(n).toLocaleString('es-DO');
 
-function normalizarPeleas(p) {
-  const jugadas = Math.max(0, Number(p?.jugadas) || 0);
-  const ganadas = Math.max(0, Number(p?.ganadas) || 0);
-  const tablas = Math.max(0, Number(p?.tablas) || 0);
-  const perdidas = Math.max(0, Number(p?.perdidas) || 0);
-  const total = Math.max(jugadas, ganadas + tablas + perdidas);
-  return {jugadas: total, ganadas, tablas, perdidas};
-}
-const recAve = a => normalizarPeleas(a?.peleas);
 const esGallo = a => a && /Gallo|Pollo/i.test(a.sexo || '');
+const pad2 = n => String(n).padStart(2, '0');
+function topeFechaParts(t) {
+  let dia = Number(t?.dia) || 0;
+  let mes = Number(t?.mes) || 0;
+  let anio = Number(t?.anio) || 0;
+  const f = String(t?.fecha || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (f && (!dia || !mes || !anio)) {
+    anio = Number(f[1]);
+    mes = Number(f[2]);
+    dia = Number(f[3]);
+  }
+  const fecha = (anio && mes && dia) ? `${anio}-${pad2(mes)}-${pad2(dia)}` : (t?.fecha || '');
+  return { dia, mes, anio, fecha };
+}
+function fmtFechaTope(t) {
+  const { dia, mes, anio, fecha } = topeFechaParts(t);
+  if (dia && mes && anio) return `${pad2(dia)}/${pad2(mes)}/${anio}`;
+  return fecha || '—';
+}
+function mapearTopeNube(t) {
+  const p = topeFechaParts(t);
+  const galloId = t.gallo_id || t.ave || '';
+  return {
+    id: t.id,
+    traba_id: t.traba_id || (trabaActiva?.id || ''),
+    gallo_id: galloId,
+    ave: galloId,
+    dia: p.dia,
+    mes: p.mes,
+    anio: p.anio,
+    fecha: p.fecha,
+    peso: t.peso ?? t.libras ?? '',
+    creado_en: t.creado_en || t.created_at || ''
+  };
+}
+function topesDeGallo(galloId) {
+  return (db.topes || [])
+    .filter(t => (t.gallo_id || t.ave) === galloId)
+    .sort((x, y) => {
+      const fx = topeFechaParts(x).fecha;
+      const fy = topeFechaParts(y).fecha;
+      if (fx !== fy) return fx.localeCompare(fy);
+      return String(x.creado_en || x.id || '').localeCompare(String(y.creado_en || y.id || ''));
+    });
+}
+function numeroTope(t) {
+  const galloId = t.gallo_id || t.ave;
+  const idx = topesDeGallo(galloId).findIndex(x => x.id === t.id);
+  return idx >= 0 ? idx + 1 : 1;
+}
+function abrirFichaTopesGallo(galloId) {
+  const a = ave(galloId) || { id: galloId, placa: galloId, nombre: 'Ejemplar', estado: '', linea: '', marcaje: '', peso: '', clasificacion: '', foto: '' };
+  const esReal = !!ave(galloId);
+  _modalTopesGalloId = galloId;
+  _volverAFichaTopes = null;
+  modal(`
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="badge-plate">${E(a.placa)}</span>
+          ${a.estado ? `<span class="chip uppercase tracking-[0.08em]"><span class="h-1.5 w-1.5 shrink-0 rounded-full" style="background:${ESTADO_DOT[a.estado] || '#A1A1AA'}"></span>${E(a.estado)}</span>` : ''}
+          ${badgeClasif(a.clasificacion)}
+        </div>
+        <h3 class="mt-1.5 truncate text-xl font-black f-display">${E(esReal ? nm(a) : 'Gallo ' + a.placa)}</h3>
+        <p class="text-xs text-zinc-400">${[
+          a.linea ? `<span class="mono">${E(a.linea)}</span>` : '',
+          a.marcaje ? `Marcaje: <span class="mono text-zinc-200">${E(a.marcaje)}</span>` : '',
+          a.peso ? `Peso: <span class="mono text-zinc-200">${E(fmtPeso(a.peso))}</span>` : ''
+        ].filter(Boolean).join(' · ') || 'Historial completo de topes'}</p>
+      </div>
+      <button type="button" onclick="closeM()" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-300 transition hover:bg-white/[0.08]" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    ${renderTarjetaTopesGallo(a, true)}
+    <div class="mt-4 grid grid-cols-1 gap-2 ${esReal ? 'sm:grid-cols-2' : ''}">
+      <button type="button" class="btn alt" onclick="closeM()">Cerrar</button>
+      ${esReal ? `<button type="button" class="btn" onclick="closeM();abrir('${a.id}')">Ver ficha completa</button>` : ''}
+    </div>
+  `);
+  _modalTopesGalloId = galloId;
+}
+
+function renderTarjetaTopesGallo(a, desdeModal = false) {
+  const lista = topesDeGallo(a.id);
+  const onAdd = desdeModal
+    ? `formTope('${a.id}', true)`
+    : `formTope('${a.id}')`;
+  return `<div class="card p-4 lg:p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <h3 class="font-bold gold flex items-center gap-1.5"><i data-lucide="trophy" class="w-4 h-4"></i>Topes / Trabajos</h3>
+        <span class="chip !py-0.5 !px-2 text-[10px] border-amber-500/35 bg-amber-500/15 text-amber-300 mono">Total: ${lista.length}</span>
+      </div>
+      <button type="button" class="btn !py-1.5 !px-3 text-xs shrink-0" onclick="${onAdd}"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Agregar tope</button>
+    </div>
+    ${lista.length ? `<div class="space-y-2">
+      ${lista.map((t, i) => `<div class="subcard p-2.5 sm:p-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="plate-badge !py-1 !px-2 text-[10px] shrink-0 text-amber-300 border-amber-500/30">Tope #${i + 1}</span>
+          <div class="min-w-0">
+            <p class="mono text-xs sm:text-sm font-bold text-zinc-100">${E(fmtFechaTope(t))}</p>
+            <p class="mono text-[11px] text-zinc-400">Peso: <span class="text-zinc-200 font-semibold">${E(fmtPeso(t.peso ?? t.libras))}</span></p>
+          </div>
+        </div>
+        <button type="button" onclick="borrarTope('${t.id}')" class="btn danger !p-2 text-xs shrink-0" title="Eliminar tope"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+      </div>`).join('')}
+    </div>` : `<div class="rounded-xl border border-dashed border-white/10 bg-white/[0.02] p-4 text-center">
+      <p class="text-xs text-zinc-400">Este gallo aún no tiene trabajos de tope registrados.</p>
+    </div>`}
+  </div>`;
+}
 const TONE = {
   ok: 'border-green-500/25 bg-green-500/15 text-green-300',
   bad: 'border-red-500/25 bg-red-500/15 text-red-300',
@@ -448,15 +558,18 @@ function logActividad(tipo, titulo, detalle = '') {
 }
 function registrosRecientes() {
   const items = db.topes.map(t => {
-    const a = ave(t.ave);
+    const gid = t.gallo_id || t.ave;
+    const a = ave(gid);
+    const n = numeroTope(t);
+    const p = topeFechaParts(t);
     return {
       id: 'tope-' + t.id,
-      ts: Date.parse(t.fecha || '') || 0,
+      ts: Date.parse(p.fecha || '') || 0,
       icono: 'trophy',
-      titulo: a ? `${a.placa} · ${a.nombre}` : 'Ejemplar',
-      detalle: `${fmtPeso(t.libras)} · ${fmtTiempo(t.tiempo)} · ${t.resultado || '—'}`,
-      tone: t.resultado === 'Ganada' ? TONE.ok : t.resultado === 'Perdida' ? TONE.bad : TONE.warn,
-      fecha: t.fecha || ''
+      titulo: a ? `${a.placa} · Tope #${n}` : `Tope #${n}`,
+      detalle: `${fmtFechaTope(t)} · ${fmtPeso(t.peso ?? t.libras)}`,
+      tone: TONE.warn,
+      fecha: fmtFechaTope(t)
     };
   });
   (db.actividad || []).forEach(a => {
@@ -515,7 +628,6 @@ function cargarDB() {
   }
 }
 let db = cargarDB();
-if (Array.isArray(db.aves)) db.aves.forEach(a => { a.peleas = recAve(a); });
 db.traqueos ||= [];
 db.sol ||= [];
 db.actividad ||= [];
@@ -527,6 +639,7 @@ const save = () => {
   try {
     if (typeof trabaActiva !== 'undefined' && trabaActiva?.id) {
       localStorage.setItem(KEY_AVES_TRABA(trabaActiva.id), JSON.stringify(Array.isArray(db.aves) ? db.aves : []));
+      localStorage.setItem(KEY_TOPES_TRABA(trabaActiva.id), JSON.stringify(Array.isArray(db.topes) ? db.topes : []));
     }
     localStorage.setItem(KEY, JSON.stringify(db));
     return true;
@@ -579,6 +692,7 @@ function limpiarPruebasManual() {
 
 const TRABA_KEY = 'traba_activa';
 const KEY_AVES_TRABA = id => `TRABEROSRD_aves_${id}`;
+const KEY_TOPES_TRABA = id => `TRABEROSRD_topes_${id}`;
 
 function cargarTrabaActiva() {
   try {
@@ -600,7 +714,18 @@ function cargarCacheAvesTraba(trabaId) {
   try {
     const raw = localStorage.getItem(KEY_AVES_TRABA(trabaId));
     const arr = raw ? JSON.parse(raw) : [];
-    return Array.isArray(arr) ? arr.map(a => ({ ...a, peleas: recAve(a) })) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function cargarCacheTopesTraba(trabaId) {
+  if (!trabaId) return [];
+  try {
+    const raw = localStorage.getItem(KEY_TOPES_TRABA(trabaId));
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.map(mapearTopeNube) : [];
   } catch (_) {
     return [];
   }
@@ -644,6 +769,7 @@ function cambiarTraba() {
   localStorage.removeItem(TRABA_KEY);
   trabaActiva = null;
   db.aves = [];
+  db.topes = [];
   cur = null;
   estadoNube = 'cargando';
   errorNube = '';
@@ -674,11 +800,13 @@ function mapearGalloNube(g, localesPrevios) {
   return {
     id: g.id || prev?.id || ('g-' + placa),
     placa: placa || prev?.placa || 'SIN-PLACA',
+    marcaje: Object.prototype.hasOwnProperty.call(g, 'marcaje') ? (g.marcaje ?? '') : (prev?.marcaje ?? ''),
+    peso: Object.prototype.hasOwnProperty.call(g, 'peso') ? (g.peso ?? '') : (prev?.peso ?? ''),
+    clasificacion: Object.prototype.hasOwnProperty.call(g, 'clasificacion') ? (g.clasificacion ?? '') : (prev?.clasificacion ?? ''),
     nombre: prev?.nombre && prev.nombre !== prev.placa ? prev.nombre : (placa || 'Sin placa'),
     sexo: prev?.sexo || 'Gallo',
     color: prev?.color || '',
     cresta: prev?.cresta || '',
-    nac: prev?.nac || '',
     estado: g.estado || 'En Cuido',
     linea: g.linea_casta ?? '',
     jaula: prev?.jaula || '',
@@ -686,7 +814,6 @@ function mapearGalloNube(g, localesPrevios) {
     madre: prev?.madre || '',
     notas: g.notas_cuido ?? '',
     foto: prev?.foto || '',
-    peleas: recAve(prev),
     actualizado_en: g.actualizado_en || null,
     _enNube: true
   };
@@ -749,7 +876,6 @@ function toggleSidebar(){
 const ave = id => db.aves.find(a => a.id === id);
 const nom = id => ave(id) ? ave(id).placa : id;
 function nm(a){ if(!a) return '—'; const n = (a.nombre||'').trim(); if(!n || n === a.placa) return a.placa + (a.color ? ' ' + a.color : ''); return n; }
-const edad = n => { if (!n) return '—'; const m = Math.floor((Date.now() - new Date(n)) / 2629800000); return m >= 12 ? `${Math.floor(m/12)} a ${m%12} m` : `${m} meses`; };
 const dias = p => (new Date(p) - new Date(hoy())) / 864e5;
 const sem = p => { if (!p) return ['bg-green-700','Al día']; const d = dias(p); return d < 0 ? ['bg-red-700','Vencida'] : d <= 7 ? ['bg-yellow-600','Vence pronto'] : ['bg-green-700','Al día']; };
 const stat = (l, n, c = 'gold') => `<div class="card p-4"><p class="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">${l}</p><p class="mono mt-1 text-2xl font-extrabold ${c}">${n}</p></div>`;
@@ -785,12 +911,11 @@ function fotoHTML(a, aspect = 'aspect-[16/10]', chips = true) {
 }
 
 function pieTecnico(a) {
-  const r = recAve(a);
+  const nTopes = topesDeGallo(a.id).length;
   const partes = [];
-  if (esGallo(a)) partes.push(`<span class="mono font-bold text-amber-400">${r.ganadas}G/${r.jugadas}P</span>`);
+  partes.push(`<span class="mono font-bold text-amber-400 inline-flex items-center gap-1"><i data-lucide="trophy" class="w-3 h-3 shrink-0"></i>${nTopes} tope${nTopes === 1 ? '' : 's'}</span>`);
+  if (a.peso) partes.push(`<span class="mono text-zinc-200">${E(fmtPeso(a.peso))}</span>`);
   if (a.jaula) partes.push(`<span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i>${E(a.jaula)}</span>`);
-  if (!esGallo(a) && a.nac) partes.push(`<span class="mono">${edad(a.nac)}</span>`);
-  if (!partes.length) return '<span></span>';
   return `<span class="mono flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400">${partes.join('<span class="text-zinc-700">·</span>')}</span>`;
 }
 const opt = (arr, v) => arr.map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('');
@@ -819,7 +944,9 @@ function modal(h) {
   $('m').innerHTML = `<div class="fixed inset-0 z-40 flex items-end justify-center bg-black/75 p-3 backdrop-blur-sm sm:items-center" onclick="if(event.target===this)closeM()"><div class="card animate-modal max-h-[90vh] w-full max-w-xl overflow-y-auto p-5 sm:max-w-lg" role="dialog" aria-modal="true">${h}</div></div>`;
   if (window.lucide) lucide.createIcons();
 }
-const closeM = () => { $('m').innerHTML = ''; };
+let _modalTopesGalloId = null;
+let _volverAFichaTopes = null;
+const closeM = () => { $('m').innerHTML = ''; _modalTopesGalloId = null; };
 
 function go(t) {
   tab = t; cur = null;
@@ -832,56 +959,6 @@ function go(t) {
 }
 function setFiltro(f) { filtroEstado = f; render(); }
 function abrir(id) { cur = id; render(); window.scrollTo(0, 0); }
-
-function sumarVictoria(id, ev) {
-  if (ev) ev.stopPropagation();
-  const a = ave(id);
-  if (!a) return;
-  const r = recAve(a);
-  r.ganadas += 1;
-  r.jugadas = Math.max(r.jugadas + 1, r.ganadas + r.tablas + r.perdidas);
-  a.peleas = r;
-  save();
-  toast(`🏆 Victoria sumada a ${a.nombre} (${r.ganadas}G / ${r.jugadas}P)`);
-  render();
-}
-
-function editarRecordModal(id) {
-  const a = ave(id);
-  if (!a) return;
-  const r = recAve(a);
-  modal(`<h3 class="text-xl font-black gold mb-1">Editar peleas · ${E(nm(a))}</h3>
-  <p class="text-xs text-zinc-400 mb-3">Placa ${E(a.placa)} · Ajusta el historial de peleas del ejemplar.</p>
-  <div class="grid grid-cols-2 gap-3">
-    <div><label class="text-xs text-zinc-400">Peleas jugadas</label><input id="ep_jug" type="number" min="0" class="inp mt-1" value="${r.jugadas}"></div>
-    <div><label class="text-xs text-zinc-400">Ganadas</label><input id="ep_gan" type="number" min="0" class="inp mt-1" value="${r.ganadas}"></div>
-    <div><label class="text-xs text-zinc-400">Tablas</label><input id="ep_tab" type="number" min="0" class="inp mt-1" value="${r.tablas}"></div>
-    <div><label class="text-xs text-zinc-400">Perdidas</label><input id="ep_per" type="number" min="0" class="inp mt-1" value="${r.perdidas}"></div>
-  </div>
-  <div class="grid grid-cols-2 gap-2 mt-4">
-    <button class="btn alt" onclick="closeM()">Cancelar</button>
-    <button class="btn" onclick="guardarRecordModal('${a.id}')">Guardar récord</button>
-  </div>`);
-}
-
-function guardarRecordModal(id) {
-  const a = ave(id);
-  if (!a) return;
-  const ganadas = Math.max(0, Number($('ep_gan').value) || 0);
-  const tablas = Math.max(0, Number($('ep_tab').value) || 0);
-  const perdidas = Math.max(0, Number($('ep_per').value) || 0);
-  const jugadasInput = Math.max(0, Number($('ep_jug').value) || 0);
-  a.peleas = {
-    jugadas: Math.max(jugadasInput, ganadas + tablas + perdidas),
-    ganadas,
-    tablas,
-    perdidas
-  };
-  save();
-  closeM();
-  toast('✅ Récord de peleas actualizado');
-  render();
-}
 
 function render() {
   document.querySelectorAll('.planBadge').forEach(el => el.textContent = db.lic.activa ? 'TRABEROS RD ★' : `PLAN FREE · ${db.aves.length}/${FREE}`);
@@ -908,12 +985,16 @@ function render() {
   else if (tab === 'listos') v.innerHTML = listosHTML();
   else if (tab === 'categorias') v.innerHTML = categoriasHTML();
   else if (tab === 'cuido') v.innerHTML = cuidoHTML();
-  else if (['peleados','identificar','crias','pollos','gallos','padrotes'].includes(tab)) v.innerHTML = categoriaMap[tab]();
+  else if (['contopes','identificar','crias','pollos','gallos','padrotes'].includes(tab)) v.innerHTML = categoriaMap[tab]();
   else v.innerHTML = miTrabaHTML();
 }
 
 function tarjetaAveHTML(a, badgeCls = 'plate-badge') {
-  const r = recAve(a);
+  const meta = [
+    a.sexo,
+    a.linea ? `<span class="mono">${E(a.linea)}</span>` : '',
+    a.marcaje ? `Marcaje: <span class="mono text-zinc-200">${E(a.marcaje)}</span>` : ''
+  ].filter(Boolean).join(' · ');
   return `<article class="card flush group flex flex-col overflow-hidden hover:-translate-y-0.5 hover:shadow-xl transition duration-200">
     <div class="relative cursor-pointer" role="button" tabindex="0" aria-label="Ver ficha de ${E(nm(a))}" onclick="abrirFichaModal('${a.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirFichaModal('${a.id}')}">
       ${fotoHTML(a)}
@@ -925,14 +1006,15 @@ function tarjetaAveHTML(a, badgeCls = 'plate-badge') {
     <div class="px-3.5 pt-3 pb-2.5">
       <div class="flex items-start justify-between gap-2">
         <p class="f-display truncate text-[15px] font-bold uppercase leading-snug">${E(nm(a))}</p>
-        ${esGallo(a) ? `<button type="button" onclick="sumarVictoria('${a.id}', event)" class="shrink-0 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-extrabold text-amber-300 hover:bg-amber-500/20 transition" title="Sumar pelea ganada">+1 Ganada</button>` : ''}
+        ${badgeClasif(a.clasificacion)}
       </div>
-      <p class="mt-0.5 text-xs text-zinc-400">${E(a.sexo)}${a.linea ? ` · <span class="mono">${E(a.linea)}</span>` : ''}${esGallo(a) ? ` · <span class="mono text-zinc-300">${r.ganadas}G-${r.tablas}T-${r.perdidas}P</span>` : ''}</p>
+      <p class="mt-0.5 text-xs text-zinc-400">${meta}</p>
       ${a.notas ? `<p class="mt-1 text-[11px] text-zinc-400 clamp-2">${E(a.notas)}</p>` : ''}
     </div>
     <div class="mt-auto flex items-center justify-between gap-2 border-t border-white/10 px-3.5 py-2.5">
       ${pieTecnico(a)}
-      <div class="flex shrink-0 items-center gap-1">
+      <div class="flex shrink-0 items-center gap-1.5">
+        <button type="button" onclick="event.stopPropagation();formTope('${a.id}')" class="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-bold text-amber-300 transition hover:bg-amber-500/20" title="Registrar tope"><i data-lucide="plus" class="w-3 h-3"></i>Tope</button>
         ${esFotoReal(a) ? '' : `<button type="button" onclick="event.stopPropagation();editarAve('${a.id}')" class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-[11px] font-bold text-zinc-300 transition hover:bg-white/[0.08] hover:text-white" title="Subir foto"><i data-lucide="upload" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Foto</span></button>`}
         <button type="button" onclick="abrirFichaModal('${a.id}')" class="inline-flex items-center gap-1 text-xs font-bold text-amber-400/90 transition hover:text-amber-300">Ver ficha<i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
       </div>
@@ -950,7 +1032,7 @@ function homeHTML() {
   const padrotesN = act.filter(a => a.estado === 'Padrote').length;
   const madresN = act.filter(a => a.estado === 'Gallina Madre').length;
   const vencidas = alertas.filter(s => dias(s.proxima) < 0).length;
-  const nacMes = act.filter(a => a.nac && a.nac.slice(0, 7) === hoy().slice(0, 7)).length;
+  const conTopes = act.filter(a => topesDeGallo(a.id).length > 0).length;
   const pct = (n, d) => d ? Math.min(100, Math.round(n / d * 100)) : 0;
   const tarjeta = (ico, icoCls, label, n, sub, pctV, bar) => `<div class="card kpi-card group relative p-4 lg:p-5 flex items-start justify-between gap-3 hover:-translate-y-0.5 hover:shadow-xl transition duration-200">
     <div class="min-w-0">
@@ -963,7 +1045,7 @@ function homeHTML() {
 
   return `${bannerNubeHTML()}
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
-    ${tarjeta('bird', 'text-red-400', 'Aves activas', act.length, nacMes ? `+${nacMes} nacido${nacMes !== 1 ? 's' : ''} este mes` : 'Sin nacimientos este mes', pct(act.length, FREE), '#DC2626')}
+    ${tarjeta('bird', 'text-red-400', 'Aves activas', act.length, conTopes ? `${conTopes} con trabajos de tope` : 'Catálogo de la traba', pct(act.length, FREE), '#DC2626')}
     ${tarjeta('heart-pulse', 'text-amber-400', 'En cuido', cuido, cuido ? 'En preparación activa' : 'Ninguno en preparación', pct(cuido, act.length), '#F59E0B')}
     ${tarjeta('crown', 'text-yellow-500', 'Padrotes / Madres', madres, `${padrotesN} padrote${padrotesN !== 1 ? 's' : ''} · ${madresN} madre${madresN !== 1 ? 's' : ''}`, pct(madres, act.length), '#D4AF37')}
     ${tarjeta('bell-ring', 'text-red-400', 'Alertas salud', alertas.length, vencidas ? `${vencidas} vencida${vencidas !== 1 ? 's' : ''} · atender hoy` : alertas.length ? 'Vencen en ≤ 7 días' : 'Todo al día', pct(alertas.length, db.salud.length), vencidas ? '#DC2626' : '#22C55E')}
@@ -1040,7 +1122,7 @@ function homeHTML() {
           </button>
           <button type="button" class="quick-btn" onclick="formTope()">
             <span class="quick-ic"><i data-lucide="trophy" class="h-4 w-4"></i></span>
-            <span class="quick-txt">Registrar tope<span class="quick-sub">Peso, tiempo y resultado</span></span>
+            <span class="quick-txt">Registrar tope<span class="quick-sub">Fecha y peso del trabajo</span></span>
             <span class="quick-tr"><i data-lucide="arrow-right" class="h-4 w-4"></i></span>
           </button>
           <button type="button" class="quick-btn" onclick="formTraqueo()">
@@ -1062,29 +1144,29 @@ function homeHTML() {
 function resultadosBusqueda(q) {
   const term = q.toLowerCase();
   const hit = (...vals) => vals.filter(Boolean).join(' ').toLowerCase().includes(term);
-  const aves = db.aves.filter(a => hit(a.placa, a.nombre, a.color, a.linea, a.jaula, a.sexo, a.estado));
+  const aves = db.aves.filter(a => hit(a.placa, a.marcaje, a.peso, a.clasificacion, a.nombre, a.color, a.linea, a.jaula, a.sexo, a.estado));
   const salud = db.salud.filter(s => { const a = ave(s.ave); return hit(a?.placa, a?.nombre, s.nombre, s.tipo); });
-  const topes = db.topes.filter(t => { const a = ave(t.ave); return hit(a?.placa, a?.nombre, t.linea, t.resultado); });
+  const topes = db.topes.filter(t => { const a = ave(t.gallo_id || t.ave); return hit(a?.placa, a?.nombre, fmtFechaTope(t), t.peso); });
   const traqueos = db.traqueos.filter(t => { const a = ave(t.ave); return hit(a?.placa, a?.nombre, t.tipo); });
   const bloque = (ico, titulo, kids, vacio) => `<section class="card p-4 lg:p-5"><div class="mb-2 flex items-center justify-between gap-2"><h2 class="font-black flex items-center gap-2"><i data-lucide="${ico}" class="w-5 h-5 gold"></i>${titulo}</h2><span class="text-xs text-zinc-500">${kids.length}</span></div><div class="space-y-2">${kids || estadoVacio(ico, 'Sin resultados', vacio)}</div></section>`;
-  const avesKids = aves.slice(0, 6).map(a => `<button type="button" onclick="abrirFichaModal('${a.id}')" class="flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left transition hover:border-amber-500/40 hover:bg-white/[0.05]"><span class="min-w-0"><span class="block truncate text-sm font-bold">${E(a.placa)} · ${E(nm(a))}</span><span class="text-xs text-zinc-400">${E(a.sexo)} · ${E(a.estado)}</span></span><div class="flex items-center gap-1.5"><button type="button" onclick="event.stopPropagation();abrirFichaModal('${a.id}')" class="text-xs text-zinc-400 hover:text-amber-400" title="Ver ficha"><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button><button type="button" onclick="event.stopPropagation();setAveCronograma('${a.id}')" class="text-xs text-amber-400 hover:text-amber-300" title="Ver plan semanal"><i data-lucide="calendar" class="w-3.5 h-3.5"></i></button></div></button>`).join('');
+  const avesKids = aves.slice(0, 6).map(a => `<button type="button" onclick="abrirFichaModal('${a.id}')" class="flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left transition hover:border-amber-500/40 hover:bg-white/[0.05]"><span class="min-w-0"><span class="block truncate text-sm font-bold">${E(a.placa)} · ${E(nm(a))}</span><span class="text-xs text-zinc-400">${[a.estado, a.clasificacion, a.marcaje].filter(Boolean).map(E).join(' · ')}</span></span><div class="flex items-center gap-1.5"><button type="button" onclick="event.stopPropagation();abrirFichaModal('${a.id}')" class="text-xs text-zinc-400 hover:text-amber-400" title="Ver ficha"><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button><button type="button" onclick="event.stopPropagation();setAveCronograma('${a.id}')" class="text-xs text-amber-400 hover:text-amber-300" title="Ver plan semanal"><i data-lucide="calendar" class="w-3.5 h-3.5"></i></button></div></button>`).join('');
   const saludKids = salud.slice(0, 5).map(s => { const a = ave(s.ave); return `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-3"><p class="text-sm font-bold">${E(a?.placa || '—')} · ${E(s.nombre)}</p><p class="text-xs text-zinc-400">${E(s.tipo)} · ${s.fecha}${s.proxima ? ' · próxima ' + s.proxima : ''}</p></div>`; }).join('');
-  const topesKids = topes.slice(0, 5).map(t => { const a = ave(t.ave); return `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-3"><p class="text-sm font-bold">${E(a?.placa || '—')} · ${E(fmtPeso(t.libras))} · ${E(fmtTiempo(t.tiempo))}</p><p class="text-xs text-zinc-400">${E(t.resultado)} · ${E(t.linea || '—')}</p></div>`; }).join('');
+  const topesKids = topes.slice(0, 5).map(t => { const a = ave(t.gallo_id || t.ave); return `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-3"><p class="text-sm font-bold">${E(a?.placa || '—')} · Tope #${numeroTope(t)}</p><p class="text-xs text-zinc-400">${E(fmtFechaTope(t))} · Peso: ${E(fmtPeso(t.peso ?? t.libras))}</p></div>`; }).join('');
   const traqKids = traqueos.slice(0, 5).map(t => { const a = ave(t.ave); return `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-3"><p class="text-sm font-bold">${E(a?.placa || '—')} · ${E(t.tipo)}</p><p class="text-xs text-zinc-400">${t.minutos} min · ${t.fecha}${t.notas ? ' · ' + E(t.notas) : ''}</p></div>`; }).join('');
   const total = aves.length + salud.length + topes.length + traqueos.length;
   if (!total) return `<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-black text-xl">Resultados de búsqueda</h2><p class="text-xs text-zinc-400">No hay resultados para “${E(q)}”</p></div><button type="button" class="btn alt shrink-0 !py-2.5" onclick="limpiarBusq()">Limpiar</button></div>` + estadoVacio('search', 'Sin resultados', `No encontré ejemplares o registros para “${E(q)}”. Prueba con una placa, nombre, jaula o línea.`);
   return `<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-black text-xl">Resultados de búsqueda</h2><p class="text-xs text-zinc-400">${total} resultado(s) para “${E(q)}”</p></div><button type="button" class="btn alt shrink-0 !py-2.5" onclick="limpiarBusq()">Limpiar</button></div>
   <div class="grid gap-3 lg:grid-cols-2">
-    ${bloque('bird', 'Aves', avesKids, 'Busca por placa, nombre o jaula.')}
+    ${bloque('bird', 'Aves', avesKids, 'Busca por placa, marcaje, peso o jaula.')}
     ${bloque('syringe', 'Salud', saludKids, 'Registra vacunas y tratamientos para verlos aquí.')}
-    ${bloque('trophy', 'Topes', topesKids, 'Registra peleas para verlas aquí.')}
+    ${bloque('trophy', 'Topes', topesKids, 'Registra trabajos de tope para verlos aquí.')}
     ${bloque('activity', 'Traqueos', traqKids, 'Registra traqueos para verlos aquí.')}
   </div>`;
 }
 
 function listaAves(q) {
   const CAMPOS = {
-    todo: ['placa', 'nombre', 'color', 'linea', 'jaula', 'sexo', 'estado'],
+    todo: ['placa', 'marcaje', 'peso', 'clasificacion', 'nombre', 'color', 'linea', 'jaula', 'sexo', 'estado'],
     placa: ['placa'],
     nombre: ['nombre'],
     jaula: ['jaula'],
@@ -1146,9 +1228,7 @@ function arbol(a) {
 function abrirFichaModal(id) {
   const a = ave(id);
   if (!a) return;
-  const r = recAve(a);
   const sal = db.salud.filter(s => s.ave === a.id).sort((x, y) => (x.proxima || x.fecha || '').localeCompare(y.proxima || y.fecha || ''));
-  const tp = db.topes.filter(t => t.ave === a.id).sort((x, y) => (y.fecha || '').localeCompare(x.fecha || ''));
   const tq = db.traqueos.filter(t => t.ave === a.id).sort((x, y) => (y.fecha || '').localeCompare(x.fecha || ''));
   const quien = (id, vacio) => { const x = ave(id); return x ? `${E(x.placa)} · ${E(x.nombre)}` : E(vacio); };
   const dato = (l, v) => `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-2.5"><p class="text-[10px] uppercase tracking-wide text-zinc-400">${l}</p><p class="mt-0.5 text-sm font-semibold">${v}</p></div>`;
@@ -1161,6 +1241,7 @@ function abrirFichaModal(id) {
         <div class="flex flex-wrap items-center gap-2">
           <span class="badge-plate">${E(a.placa)}</span>
           <span class="chip uppercase tracking-[0.08em]"><span class="h-1.5 w-1.5 shrink-0 rounded-full" style="background:${ESTADO_DOT[a.estado] || '#A1A1AA'}"></span>${E(a.estado)}</span>
+          ${badgeClasif(a.clasificacion)}
         </div>
         <h3 class="mt-1 truncate text-xl font-black f-display">${E(nm(a))}</h3>
         <p class="text-xs text-zinc-400">${[a.sexo, a.color, a.cresta].filter(Boolean).map(E).join(' · ')}${a.linea ? ` · <span class="mono">${E(a.linea)}</span>` : ''}</p>
@@ -1169,20 +1250,17 @@ function abrirFichaModal(id) {
       <button type="button" onclick="closeM()" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-300 transition hover:bg-white/[0.08]" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
     <div class="mt-3 grid grid-cols-2 gap-2">
+      ${dato('Marcaje', `<span class="mono">${E(a.marcaje || '—')}</span>`)}
+      ${dato('Peso', `<span class="mono">${E(a.peso ? fmtPeso(a.peso) : '—')}</span>`)}
+      ${dato('Clasificación', a.clasificacion ? badgeClasif(a.clasificacion) : 'Sin clasificar')}
       ${dato('Jaula', E(a.jaula || 'Sin asignar'))}
-      ${dato('Edad', `<span class="mono">${edad(a.nac)}</span>`)}
       ${dato('Padre', quien(a.padre, 'No registrado'))}
       ${dato('Madre', quien(a.madre, 'No registrada'))}
-      ${dato('Peleas', `<span class="mono gold font-bold">${r.ganadas}G-${r.tablas}T-${r.perdidas}P</span> <span class="mono text-xs text-zinc-400">(${r.jugadas} jug.)</span>`)}
-      ${dato('Estado', E(a.estado))}
     </div>
+    <div class="mt-4">${renderTarjetaTopesGallo(a)}</div>
     <div class="mt-4">
       <h4 class="mb-1 font-bold gold">Salud y próximas dosis</h4>
       ${sal.length ? sal.map(s => { const [c, t] = sem(s.proxima); return item(`${E(s.tipo)}: ${E(s.nombre)}`, `${s.fecha} · ${E(t)}`, c === 'bg-red-700' ? 'text-red-400' : c === 'bg-yellow-600' ? 'text-amber-300' : 'text-emerald-400'); }).join('') : '<p class="py-2 text-sm text-zinc-400">Sin registros de salud.</p>'}
-    </div>
-    <div class="mt-4">
-      <h4 class="mb-1 font-bold gold">Topes</h4>
-      ${tp.length ? tp.map(t => item(`${E(t.fecha)} · ${E(fmtPeso(t.libras))} · ${E(fmtTiempo(t.tiempo))}`, E(t.resultado), t.resultado === 'Ganada' ? 'text-green-400' : t.resultado === 'Perdida' ? 'text-red-400' : 'text-amber-400')).join('') : '<p class="py-2 text-sm text-zinc-400">Sin topes registrados.</p>'}
     </div>
     <div class="mt-4">
       <h4 class="mb-1 font-bold gold">Traqueos</h4>
@@ -1218,9 +1296,7 @@ function abrirFichaModal(id) {
 
 function vistaAve(a) {
   const sal = db.salud.filter(s => s.ave === a.id);
-  const tp = db.topes.filter(t => t.ave === a.id);
   const tq = db.traqueos.filter(t => t.ave === a.id).sort((x, y) => (y.fecha || '').localeCompare(x.fecha || ''));
-  const r = recAve(a);
   const quien = (id, vacio) => id ? `${E(nom(id))}${ave(id) ? ' · ' + E(ave(id).nombre) : ''}` : vacio;
   const dato = (l, v) => `<div><p class="text-[11px] uppercase tracking-wide text-zinc-400">${l}</p><p class="font-semibold">${v}</p></div>`;
 
@@ -1229,33 +1305,25 @@ function vistaAve(a) {
     <div class="space-y-4 min-w-0">
       <div class="card p-4 lg:p-5">
         <div class="group relative rounded-2xl overflow-hidden">${fotoHTML(a, 'aspect-[16/10] lg:aspect-[4/3]')}${esFotoReal(a) ? '' : btnSubirFoto(a)}</div>
-        <h2 class="text-2xl lg:text-3xl font-black truncate mt-4">${E(nm(a))}</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-4">
+          <h2 class="text-2xl lg:text-3xl font-black truncate">${E(nm(a))}</h2>
+          ${badgeClasif(a.clasificacion)}
+        </div>
         <p class="text-zinc-400 text-sm">${[a.sexo, a.color, a.cresta].filter(Boolean).map(E).join(' · ')}</p>
         ${a.actualizado_en ? `<p class="mono text-[11px] text-zinc-500 mt-0.5">Actualizado en nube: ${E(fmtFechaHora(a.actualizado_en))}</p>` : ''}
         <div class="grid grid-cols-2 gap-3 mt-4">
           ${dato('Placa / Anillo', `<span class="mono gold font-black">${E(a.placa)}</span>`)}
+          ${dato('Marcaje', `<span class="mono">${E(a.marcaje || '—')}</span>`)}
+          ${dato('Peso', `<span class="mono">${E(a.peso ? fmtPeso(a.peso) : '—')}</span>`)}
+          ${dato('Clasificación', a.clasificacion ? badgeClasif(a.clasificacion) : 'Sin clasificar')}
+          ${dato('Línea / Casta', `<span class="mono">${E(a.linea || '—')}</span>`)}
+          ${dato('Estado', E(a.estado))}
           ${dato('Ubicación / Jaula', `<span class="mono">${E(a.jaula || 'Sin asignar')}</span>`)}
           ${dato('Padre', quien(a.padre, 'No registrado'))}
           ${dato('Madre', quien(a.madre, 'No registrada'))}
-          ${dato('Línea / Casta', `<span class="mono">${E(a.linea || '—')}</span>`)}
-          ${dato('Edad', `<span class="mono">${edad(a.nac)}</span>`)}
-          ${dato('Estado', E(a.estado))}
-          ${dato('Peleas (G-T-P)', `<span class="mono gold font-bold">${r.ganadas}G - ${r.tablas}T - ${r.perdidas}P</span> <span class="mono text-xs text-zinc-400">(${r.jugadas} jug.)</span>`)}
         </div>
       </div>
-      ${esGallo(a) ? `<div class="card p-4 lg:p-5">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <h3 class="font-bold gold">Historial de peleas</h3>
-          <button class="btn alt !py-1.5 !px-3 text-xs" onclick="editarRecordModal('${a.id}')"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>Editar récord</button>
-        </div>
-        <div class="grid grid-cols-4 gap-2 text-center mb-3">
-          <div class="rounded-xl bg-zinc-900 border border-white/10 p-2.5"><p class="text-[10px] uppercase text-zinc-400">Jugadas</p><p class="mono text-lg font-extrabold">${r.jugadas}</p></div>
-          <div class="rounded-xl bg-green-950/50 border border-green-500/25 p-2.5"><p class="text-[10px] uppercase text-green-300">Ganadas</p><p class="mono text-lg font-extrabold text-green-400">${r.ganadas}</p></div>
-          <div class="rounded-xl bg-amber-950/40 border border-amber-500/25 p-2.5"><p class="text-[10px] uppercase text-amber-300">Tablas</p><p class="mono text-lg font-extrabold text-amber-300">${r.tablas}</p></div>
-          <div class="rounded-xl bg-red-950/40 border border-red-500/25 p-2.5"><p class="text-[10px] uppercase text-red-300">Perdidas</p><p class="mono text-lg font-extrabold text-red-400">${r.perdidas}</p></div>
-        </div>
-        <button class="btn wa w-full" onclick="sumarVictoria('${a.id}')"><i data-lucide="trophy" class="w-4 h-4"></i>Sumar +1 pelea ganada</button>
-      </div>` : ''}
+      ${renderTarjetaTopesGallo(a)}
     </div>
     <div class="space-y-4 min-w-0">
       <div class="grid grid-cols-2 gap-3">
@@ -1267,7 +1335,6 @@ function vistaAve(a) {
       <div class="card p-4 lg:p-5"><h3 class="font-bold gold mb-2">Pedigrí (3 generaciones)</h3>${arbol(a)}</div>
       <div class="card p-4 lg:p-5"><h3 class="font-bold gold mb-2">Sangre estimada (pedigrí)</h3>${sangreTxt(a).map(t => `<p class="mono text-sm">${E(t)}</p>`).join('')}</div>
       <div class="card p-4 lg:p-5"><h3 class="font-bold mb-2">Salud</h3>${sal.map(s => { const [c, t] = sem(s.proxima); return `<div class="flex justify-between gap-2 py-1 text-sm"><span>${E(s.tipo)}: ${E(s.nombre)} (<span class="mono">${s.fecha}</span>)</span><span class="${c} px-2 rounded shrink-0">${t}</span></div>`; }).join('') || '<p class="text-sm text-zinc-500">Sin registros.</p>'}</div>
-      <div class="card p-4 lg:p-5"><h3 class="font-bold mb-2">Topes</h3>${tp.map(t => `<p class="mono text-sm">${t.fecha} · ${E(fmtPeso(t.libras))} · ${E(fmtTiempo(t.tiempo))} · ${E(t.resultado)}</p>`).join('') || '<p class="text-sm text-zinc-400">Sin topes.</p>'}</div>
       <div class="card p-4 lg:p-5"><h3 class="font-bold mb-2">Traqueos</h3>${tq.map(t => `<p class="mono text-sm">${t.fecha} · ${E(t.tipo)} · ${t.minutos} min${t.peso ? ' · ' + E(t.peso) + ' lb' : ''}${t.energia ? ' · Energía ' + E(t.energia) + '/5' : ''}${t.notas ? ' · ' + E(t.notas) : ''}</p>`).join('') || '<p class="text-sm text-zinc-400">Sin traqueos.</p>'}</div>
       <div class="card p-4 lg:p-5"><h3 class="font-bold mb-2">Notas</h3><p class="whitespace-pre-wrap text-sm text-zinc-300">${E(a.notas || 'Sin notas registradas.')}</p></div>
     </div>
@@ -1278,8 +1345,7 @@ function nuevaAve() { if (!db.lic.activa && db.aves.length >= FREE) return paywa
 function editarAve(id) { formAve(ave(id)); }
 
 function formAve(a) {
-  a = a || {id:'',placa:'',nombre:'',sexo:'Gallo',color:'Giro',cresta:'Sierra',nac:'',estado:'En Cría/Levante',linea:'',jaula:'',padre:'',madre:'',notas:'',foto:'',peleas:{jugadas:0,ganadas:0,tablas:0,perdidas:0}};
-  const r = recAve(a);
+  a = a || {id:'',placa:'',marcaje:'',peso:'',clasificacion:'',nombre:'',sexo:'Gallo',color:'Giro',cresta:'Sierra',estado:'En Cría/Levante',linea:'',jaula:'',padre:'',madre:'',notas:'',foto:''};
   fotoTmp = null;
   const dl = db.aves.filter(x => x.id !== a.id).map(x => `<option value="${x.id}">${E(x.placa)} ${E(x.nombre)}</option>`).join('');
   modal(`<h3 class="text-xl font-black mb-3">${a.id ? 'Editar' : 'Registrar'} ave</h3>
@@ -1290,53 +1356,28 @@ function formAve(a) {
       <label class="btn alt !py-2 !px-2 text-xs shrink-0"><i data-lucide="image" class="w-3 h-3 shrink-0"></i> Galería<input type="file" accept="image/*" onchange="fotoSel(this)" class="hidden"></label>
     </div>
     <div class="grid grid-cols-2 gap-2">
-      <input id="f_placa" class="inp" placeholder="Placa / anillo" value="${E(a.placa)}">
-      <input id="f_nombre" class="inp" placeholder="Nombre / apodo" value="${E(a.nombre)}">
-      <select id="f_sexo" class="inp" onchange="toggleBloquePeleas()">${opt(SEXO, a.sexo)}</select>
+      <div><label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Placa / anillo</label><input id="f_placa" class="inp mt-1" placeholder="Ej: P-101" value="${E(a.placa || '')}"></div>
+      <div><label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Marcaje</label><input id="f_marcaje" class="inp mt-1" placeholder="Ej: Ala der / M-12" value="${E(a.marcaje || '')}"></div>
+      <div><label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Peso</label><input id="f_peso" class="inp mt-1" placeholder="Ej: 4.2 lb" value="${E(a.peso || '')}"></div>
+      <div><label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Clasificación</label><select id="f_clasificacion" class="inp mt-1"><option value="">Sin clasificar</option>${opt(CLASIFICACIONES, a.clasificacion || '')}</select></div>
+      <input id="f_nombre" class="inp" placeholder="Nombre / apodo" value="${E(a.nombre || '')}">
+      <input id="f_linea" class="inp" placeholder="Línea / casta (Hatch, Kelso…)" value="${E(a.linea || '')}">
+      <select id="f_estado" class="inp">${opt(ESTADO, a.estado)}</select>
+      <select id="f_sexo" class="inp">${opt(SEXO, a.sexo)}</select>
       <select id="f_color" class="inp">${opt(COLOR, a.color)}</select>
       <select id="f_cresta" class="inp">${opt(CRESTA, a.cresta)}</select>
-      <input id="f_nac" type="date" class="inp" value="${a.nac}">
-      <select id="f_estado" class="inp">${opt(ESTADO, a.estado)}</select>
-      <input id="f_linea" class="inp" placeholder="Línea (Hatch, Kelso…)" value="${E(a.linea)}">
       <input id="f_jaula" class="inp col-span-2" placeholder="Jaula / ubicación (ej. Jaula #12)" value="${E(a.jaula || '')}">
-    </div>
-    <div id="bloque_peleas" class="rounded-2xl border border-white/10 bg-white/[0.03] p-3 space-y-2 ${/Gallo|Pollo/i.test(a.sexo) ? '' : 'hidden'}">
-      <div class="flex items-center justify-between">
-        <p class="text-xs font-bold uppercase tracking-wider gold">Peleas del gallo</p>
-        <button type="button" onclick="sumarVictoriaEnForm()" class="rounded-lg bg-green-700/90 hover:bg-green-600 px-2.5 py-1 text-xs font-bold text-white transition">+1 Ganada</button>
-      </div>
-      <div class="grid grid-cols-4 gap-2">
-        <div><label class="text-[10px] text-zinc-400">Jugadas</label><input id="f_p_jug" type="number" min="0" class="inp !py-2 !px-2.5 text-sm" value="${r.jugadas}"></div>
-        <div><label class="text-[10px] text-zinc-400">Ganadas</label><input id="f_p_gan" type="number" min="0" class="inp !py-2 !px-2.5 text-sm" value="${r.ganadas}"></div>
-        <div><label class="text-[10px] text-zinc-400">Tablas</label><input id="f_p_tab" type="number" min="0" class="inp !py-2 !px-2.5 text-sm" value="${r.tablas}"></div>
-        <div><label class="text-[10px] text-zinc-400">Perdidas</label><input id="f_p_per" type="number" min="0" class="inp !py-2 !px-2.5 text-sm" value="${r.perdidas}"></div>
-      </div>
     </div>
     <input id="f_padre" list="dl" class="inp" placeholder="Padre: elige o escribe línea" value="${E(nom(a.padre))}">
     <input id="f_madre" list="dl" class="inp" placeholder="Madre: elige o escribe línea" value="${E(nom(a.madre))}">
     <datalist id="dl">${dl}</datalist>
-    <textarea id="f_notas" class="inp" rows="2" placeholder="Notas del ejemplar (historia, manejo, observaciones)">${E(a.notas || '')}</textarea>
+    <textarea id="f_notas" class="inp" rows="2" placeholder="Notas de cuido (historia, manejo, observaciones)">${E(a.notas || '')}</textarea>
     <div id="consang"></div>
     <button id="btnGuardarAve" class="btn w-full" onclick="guardarAve('${a.id}')">Guardar</button>
     <button class="w-full text-zinc-400" onclick="closeM()">Cancelar</button>
   </div>`);
   ['f_padre', 'f_madre'].forEach(id => $(id).addEventListener('input', avisaConsang));
   avisaConsang();
-}
-
-function toggleBloquePeleas() {
-  const s = $('f_sexo')?.value || '';
-  $('bloque_peleas')?.classList.toggle('hidden', !/Gallo|Pollo/i.test(s));
-}
-
-function sumarVictoriaEnForm() {
-  const gan = $('f_p_gan'), jug = $('f_p_jug'), tabIn = $('f_p_tab'), per = $('f_p_per');
-  if (!gan || !jug) return;
-  const nGan = Math.max(0, Number(gan.value) || 0) + 1;
-  const otros = (Number(tabIn?.value) || 0) + (Number(per?.value) || 0);
-  const nJug = Math.max(nGan + otros, (Number(jug.value) || 0) + 1);
-  gan.value = nGan;
-  jug.value = nJug;
 }
 
 function comprimir(file) {
@@ -1377,18 +1418,30 @@ async function guardarAve(id) {
   }
 
   const res = x => { const f = db.aves.find(z => z.id === x || z.placa === x); return f ? f.id : x; };
-  const gan = Math.max(0, Number($('f_p_gan')?.value) || 0);
-  const tabP = Math.max(0, Number($('f_p_tab')?.value) || 0);
-  const per = Math.max(0, Number($('f_p_per')?.value) || 0);
-  const jugIn = Math.max(0, Number($('f_p_jug')?.value) || 0);
-  const peleas = {jugadas: Math.max(jugIn, gan + tabP + per), ganadas: gan, tablas: tabP, perdidas: per};
-
-  const data = {placa, nombre: v('nombre') || placa, sexo: v('sexo'), color: v('color'), cresta: v('cresta'), nac: v('nac'), estado: v('estado'), linea: v('linea'), jaula: v('jaula'), padre: res(v('padre')), madre: res(v('madre')), notas: v('notas'), peleas};
+  const data = {
+    placa,
+    marcaje: v('marcaje'),
+    peso: v('peso'),
+    clasificacion: v('clasificacion'),
+    nombre: v('nombre') || placa,
+    sexo: v('sexo'),
+    color: v('color'),
+    cresta: v('cresta'),
+    estado: v('estado'),
+    linea: v('linea'),
+    jaula: v('jaula'),
+    padre: res(v('padre')),
+    madre: res(v('madre')),
+    notas: v('notas')
+  };
   if (!trabaActiva?.id) {
     return toast('⚠️ Primero ingresa con tu Código de Traba.', 'err');
   }
   const payloadNube = {
     codigo_placa: placa,
+    marcaje: data.marcaje || '',
+    peso: data.peso || '',
+    clasificacion: data.clasificacion || '',
     linea_casta: data.linea || '',
     estado: data.estado,
     notas_cuido: data.notas || ''
@@ -1435,6 +1488,7 @@ async function borrarAve(id) {
   if (!confirm('¿Eliminar esta ave?')) return;
   if (!esUUID(id)) {
     db.aves = db.aves.filter(a => a.id !== id);
+    db.topes = db.topes.filter(t => (t.gallo_id || t.ave) !== id);
     cur = null; save(); toast('🗑️ Eliminada de la copia local'); render();
     return;
   }
@@ -1450,6 +1504,7 @@ async function borrarAve(id) {
   try {
     await window.eliminarGalloNube(id);
     db.aves = db.aves.filter(a => a.id !== id);
+    db.topes = db.topes.filter(t => (t.gallo_id || t.ave) !== id);
     cur = null;
     estadoNube = 'ok'; errorNube = ''; ultimaSyncNube = new Date();
     save(); toast('🗑️ Gallo eliminado de Supabase'); render();
@@ -1465,15 +1520,19 @@ async function borrarAve(id) {
 function saludHTML() {
   const lista = [...db.salud].sort((a, b) => (a.proxima || '9') < (b.proxima || '9') ? -1 : 1);
   const lin = {};
-  db.topes.forEach(t => { const l = lin[t.linea] || (lin[t.linea] = {g: 0, n: 0}); l.n++; if (t.resultado === 'Ganada') l.g++; });
+  db.topes.forEach(t => {
+    const a = ave(t.gallo_id || t.ave);
+    const k = a?.linea || 'Sin línea';
+    lin[k] = (lin[k] || 0) + 1;
+  });
   return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Salud y cuido</h2>
   <button class="btn lg:w-auto" onclick="formSalud()">+ Registrar vacuna / tratamiento</button></div>
   <div class="grid gap-3 lg:grid-cols-2">
   ${lista.map(s => { const [c, t] = sem(s.proxima); return `<div class="card p-3 flex justify-between items-center gap-2"><div class="min-w-0"><p class="font-bold text-sm clamp-2">${E(ave(s.ave)?.nombre || '?')} · ${E(s.nombre)}</p><p class="mono text-xs text-zinc-400">${E(s.tipo)} · ${s.fecha}${s.proxima ? ' · próxima ' + s.proxima : ''}</p></div><span class="${c} shrink-0 text-xs font-bold px-2.5 py-1 rounded-full text-white">${t}</span>${s.proxima ? `<button onclick="marcarAplicada('${s.id}')" class="btn shrink-0 !px-3 !py-2 text-xs">Marcar aplicada</button>` : ''}</div>`; }).join('') || estadoVacio('syringe', 'Sin registros de salud', 'Registra una vacuna, desparasitación o procedimiento para empezar a cuidar la salud de tu traba.')}
   </div>
-  <div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Topes y líneas</h2>
+  <div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Topes por línea</h2>
   <button class="btn alt lg:w-auto" onclick="formTope()">+ Registrar tope</button></div>
-  <div class="card p-4 lg:p-5 space-y-1">${Object.entries(lin).map(([k, v]) => `<p class="text-sm"><span class="mono font-bold">${E(k)}</span>: <b class="mono gold">${Math.round(v.g / v.n * 100)}%</b> efectividad (<span class="mono">${v.g}/${v.n}</span>)</p>`).join('') || '<p class="py-2 text-sm text-zinc-400">Sin topes por línea. Registra un tope para ver la efectividad de cada línea.</p>'}</div>`;
+  <div class="card p-4 lg:p-5 space-y-1">${Object.entries(lin).map(([k, n]) => `<p class="text-sm"><span class="mono font-bold">${E(k)}</span>: <b class="mono gold">${n}</b> trabajo${n === 1 ? '' : 's'} de tope</p>`).join('') || '<p class="py-2 text-sm text-zinc-400">Sin topes registrados por línea.</p>'}</div>`;
 }
 function formSalud() {
   modal(`<h3 class="font-black text-lg mb-3">Nuevo registro de salud</h3><div class="space-y-3">
@@ -1495,25 +1554,101 @@ function guardarSalud() {
   logActividad('salud', `Salud: ${s.nombre}`, `${nom(aveId)} · ${s.tipo}${s.proxima ? ' · próxima ' + s.proxima : ''}`);
   save(); closeM(); toast('✅ Registro guardado'); render();
 }
-function formTope() {
-  modal(`<h3 class="font-black text-lg mb-3">Nuevo tope</h3><div class="space-y-3">
-    <select id="t_ave" class="inp">${db.aves.map(a => `<option value="${a.id}">${E(nm(a))}</option>`).join('')}</select>
-    <input id="t_fecha" type="date" class="inp" value="${hoy()}">
-    <div class="grid grid-cols-2 gap-2"><input id="t_lib" class="inp" placeholder="Libras (4.2)"><input id="t_tiempo" class="inp" placeholder="Tiempo (8 min)"></div>
-    <select id="t_res" class="inp">${opt(['Ganada','Tabla','Perdida'], 'Ganada')}</select>
-    <select id="t_oponente" class="inp"><option value="">Oponente (opcional)</option>${db.aves.map(a => `<option value="${a.id}">${E(nm(a))}</option>`).join('')}</select>
-    <input id="t_linea" class="inp" placeholder="Línea de sangre (Hatch, Kelso…)">
-    <button class="btn w-full" onclick="guardarTope()">Guardar</button>
-    <button class="w-full text-zinc-400" onclick="closeM()">Cancelar</button></div>`);
+function formTope(preAveId = '', volverAFicha = false) {
+  if (!db.aves.length) return toast('⚠️ Registra primero un gallo', 'err');
+  const selId = preAveId && ave(preAveId) ? preAveId : db.aves[0].id;
+  _volverAFichaTopes = volverAFicha ? selId : null;
+  _modalTopesGalloId = null;
+  const now = new Date();
+  const sig = topesDeGallo(selId).length + 1;
+  modal(`<h3 class="font-black text-lg mb-1">Nuevo tope (trabajo)</h3>
+  <p id="t_num_hint" class="text-xs text-amber-300 font-semibold mb-3">Se registrará como Tope #${sig}</p>
+  <div class="space-y-3">
+    <div>
+      <label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Gallo</label>
+      <select id="t_ave" class="inp mt-1" onchange="const h=$('t_num_hint');if(h)h.textContent='Se registrará como Tope #'+(topesDeGallo(this.value).length+1)">${db.aves.map(a => `<option value="${a.id}" ${a.id === selId ? 'selected' : ''}>${E(a.placa)}${a.nombre && a.nombre !== a.placa ? ' · ' + E(a.nombre) : ''}</option>`).join('')}</select>
+    </div>
+    <div class="grid grid-cols-3 gap-2">
+      <div><label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Día</label><input id="t_dia" type="number" min="1" max="31" class="inp mt-1 mono text-center" value="${now.getDate()}"></div>
+      <div><label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Mes</label><select id="t_mes" class="inp mt-1">${MESES.map((m, i) => `<option value="${i + 1}" ${i === now.getMonth() ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+      <div><label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Año</label><input id="t_anio" type="number" min="2000" max="2100" class="inp mt-1 mono text-center" value="${now.getFullYear()}"></div>
+    </div>
+    <div>
+      <label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Peso del tope</label>
+      <input id="t_peso" class="inp mt-1" placeholder="Ej: 4.2 lb o 3 lb 14 oz" value="${E(ave(selId)?.peso || '')}">
+    </div>
+    <button id="btnGuardarTope" class="btn w-full" onclick="guardarTope()">Guardar tope</button>
+    <button class="w-full text-zinc-400" onclick="${volverAFicha ? `abrirFichaTopesGallo('${selId}')` : 'closeM()'}">Cancelar</button>
+  </div>`);
 }
-function guardarTope() {
+async function guardarTope() {
   const aveId = $('t_ave').value;
+  const dia = Number($('t_dia').value);
+  const mes = Number($('t_mes').value);
+  const anio = Number($('t_anio').value);
+  const peso = $('t_peso').value.trim();
+
   if (!ave(aveId)) return toast('⚠️ Ese ejemplar no existe', 'err');
-  const linea = $('t_linea').value.trim() || (ave(aveId)?.linea || 'Sin línea');
-  const t = {id: 't' + Date.now(), ave: aveId, fecha: $('t_fecha').value, libras: $('t_lib').value, tiempo: $('t_tiempo').value, resultado: $('t_res').value, linea, oponente: $('t_oponente').value};
-  db.topes.push(t);
-  logActividad('tope', `Tope: ${ave(aveId).placa}`, `${fmtPeso(t.libras)} · ${fmtTiempo(t.tiempo)} · ${t.resultado}`);
-  save(); closeM(); toast('✅ Tope guardado'); render();
+  if (!dia || dia < 1 || dia > 31 || !mes || mes < 1 || mes > 12 || !anio || anio < 2000 || anio > 2100) {
+    return toast('⚠️ Ingresa día, mes y año válidos.', 'err');
+  }
+  const testDate = new Date(anio, mes - 1, dia);
+  if (testDate.getFullYear() !== anio || testDate.getMonth() !== mes - 1 || testDate.getDate() !== dia) {
+    return toast('⚠️ Esa fecha no existe en el calendario.', 'err');
+  }
+  if (!peso) return toast('⚠️ Indica el peso del tope.', 'err');
+  if (!trabaActiva?.id) return toast('⚠️ Primero ingresa con tu Código de Traba.', 'err');
+  if (!navigator.onLine) return toast('⚠️ Sin conexión: no se guardó el tope en Supabase. Tu copia local sigue intacta.', 'err');
+  if (!esUUID(aveId)) return toast('⚠️ Este gallo es solo local (sin UUID en Supabase).', 'err');
+  if (typeof window.crearTopeNube !== 'function') return toast('⚠️ Supabase aún no está listo. Intenta en unos segundos.', 'err');
+
+  const fecha = `${anio}-${pad2(mes)}-${pad2(dia)}`;
+  const btn = $('btnGuardarTope');
+  if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
+
+  try {
+    const fila = await window.crearTopeNube({ gallo_id: aveId, fecha, dia, mes, anio, peso });
+    const nuevo = mapearTopeNube(fila);
+    const idx = db.topes.findIndex(x => x.id === nuevo.id);
+    if (idx >= 0) db.topes[idx] = nuevo;
+    else db.topes.push(nuevo);
+    const n = numeroTope(nuevo);
+    logActividad('tope', `Tope #${n}: ${nom(aveId)}`, `${fmtFechaTope(nuevo)} · ${fmtPeso(nuevo.peso)}`);
+    estadoNube = 'ok'; errorNube = ''; ultimaSyncNube = new Date();
+    const regresarId = _volverAFichaTopes;
+    _volverAFichaTopes = null;
+    save();
+    toast(`✅ Tope #${n} guardado en Supabase`);
+    render();
+    if (regresarId) abrirFichaTopesGallo(aveId);
+    else closeM();
+  } catch (err) {
+    console.error('Error al guardar tope en Supabase:', err);
+    toast(`❌ No se pudo guardar el tope: ${err?.message || 'Error de conexión'}`, 'err');
+    if (btn) { btn.disabled = false; btn.textContent = 'Guardar tope'; }
+  }
+}
+async function borrarTope(id) {
+  if (!confirm('¿Eliminar este tope?')) return;
+  const modalAbierto = _modalTopesGalloId;
+  if (!esUUID(id)) {
+    db.topes = db.topes.filter(t => t.id !== id);
+    save(); toast('🗑️ Tope eliminado de la copia local'); render();
+    if (modalAbierto) abrirFichaTopesGallo(modalAbierto);
+    return;
+  }
+  if (!navigator.onLine) return toast('⚠️ Sin conexión: no se eliminó el tope en Supabase.', 'err');
+  if (typeof window.eliminarTopeNube !== 'function') return toast('⚠️ Supabase aún no está listo.', 'err');
+  try {
+    await window.eliminarTopeNube(id);
+    db.topes = db.topes.filter(t => t.id !== id);
+    estadoNube = 'ok'; errorNube = ''; ultimaSyncNube = new Date();
+    save(); toast('🗑️ Tope eliminado de Supabase'); render();
+    if (modalAbierto) abrirFichaTopesGallo(modalAbierto);
+  } catch (err) {
+    console.error('Error al eliminar tope en Supabase:', err);
+    toast(`❌ No se pudo eliminar el tope: ${err?.message || 'Error de conexión'}`, 'err');
+  }
 }
 
 /* ---------- TRAQUEOS ---------- */
@@ -1699,31 +1834,66 @@ function borrarRegistro(col, id) {
 /* ---------- TOPES ---------- */
 function topesHTML() {
   const idsSemana = avesPlanificadasPara(semanaActual, 'topes');
-  let lista = [...db.topes].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
-  if (idsSemana.size > 0) lista = lista.filter(t => idsSemana.has(t.ave));
-  const ganadas = lista.filter(t => t.resultado === 'Ganada').length;
-  const perdidas = lista.filter(t => t.resultado === 'Perdida').length;
-  const tablas = lista.filter(t => t.resultado === 'Tabla').length;
+  let lista = [...db.topes];
+  if (idsSemana.size > 0) lista = lista.filter(t => idsSemana.has(t.gallo_id || t.ave));
+
+  const gruposMap = new Map();
+  lista.forEach(t => {
+    const gid = t.gallo_id || t.ave;
+    if (!gid) return;
+    if (!gruposMap.has(gid)) gruposMap.set(gid, []);
+    gruposMap.get(gid).push(t);
+  });
+
+  const grupos = [...gruposMap.entries()].map(([gid, arr]) => {
+    const ordenados = arr.sort((x, y) => {
+      const fx = topeFechaParts(x).fecha;
+      const fy = topeFechaParts(y).fecha;
+      if (fx !== fy) return fx.localeCompare(fy);
+      return String(x.creado_en || x.id || '').localeCompare(String(y.creado_en || y.id || ''));
+    });
+    const ultimo = ordenados[ordenados.length - 1];
+    return { gid, topes: ordenados, ultimo, fechaUlt: topeFechaParts(ultimo).fecha };
+  }).sort((a, b) => b.fechaUlt.localeCompare(a.fechaUlt));
+
   const filtroBadge = idsSemana.size > 0 ? `<span class="text-xs font-bold text-amber-400 ml-2">Semana ${semanaActual}</span>` : '';
-  return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Topes / Peleas${filtroBadge}</h2>
+  return `<div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black text-xl">Topes / Trabajos${filtroBadge}</h2>
   <button class="btn lg:w-auto" onclick="formTope()">+ Registrar tope</button></div>
-  <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-    ${stat('Total topes', lista.length)}${stat('Ganadas', ganadas, 'text-green-400')}${stat('Perdidas', perdidas, 'text-red-400')}${stat('Tablas', tablas, 'text-amber-400')}
+  <div class="grid grid-cols-2 gap-3">
+    ${stat('Total topes', lista.length)}${stat('Gallos trabajados', grupos.length, 'text-amber-300')}
   </div>
   <div class="grid gap-3 lg:grid-cols-2">
-  ${lista.map(t => {
-    const a = ave(t.ave);
-    const op = t.oponente ? ave(t.oponente) : null;
-    return `<div class="card p-3 flex justify-between items-start gap-3">
-      <div class="min-w-0">
-        <p class="font-bold text-sm clamp-2">${E(a ? nm(a) : 'Ave eliminada')}</p>
-        <p class="mono text-xs text-zinc-400">${E(t.fecha)} · Línea: ${E(t.linea || '—')}</p>
-        <p class="mono text-xs text-zinc-400">${E(fmtPeso(t.libras))} · ${E(fmtTiempo(t.tiempo))}${op ? ` · vs ${E(op.placa)} ${E(op.nombre)}` : ''}</p>
+  ${grupos.map(({ gid, topes, ultimo }) => {
+    const a = ave(gid);
+    const total = topes.length;
+    const placa = a ? a.placa : gid;
+    const nombre = a && a.nombre && a.nombre !== a.placa ? a.nombre : '';
+    const subMeta = [
+      a?.linea ? `<span class="mono">${E(a.linea)}</span>` : '',
+      a?.marcaje ? `Marcaje: <span class="mono text-zinc-200">${E(a.marcaje)}</span>` : ''
+    ].filter(Boolean).join(' · ');
+    return `<article class="card p-4 flex flex-col gap-3 cursor-pointer hover:-translate-y-0.5 hover:border-amber-500/35 hover:shadow-xl transition duration-200" role="button" tabindex="0" onclick="abrirFichaTopesGallo('${gid}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirFichaTopesGallo('${gid}')}">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="plate-badge badge-plate text-amber-300 border-amber-500/35">${E(placa)}</span>
+            ${a ? badgeClasif(a.clasificacion) : ''}
+          </div>
+          ${nombre ? `<p class="f-display text-sm font-bold truncate mt-1.5">${E(nombre)}</p>` : ''}
+          ${subMeta ? `<p class="text-[11px] text-zinc-400 mt-1">${subMeta}</p>` : ''}
+        </div>
+        <span class="chip shrink-0 border-amber-500/35 bg-amber-500/15 text-amber-300 mono font-extrabold !py-1 !px-2.5 text-[11px]">${total} tope${total === 1 ? '' : 's'}</span>
       </div>
-      <span class="mono ${t.resultado === 'Ganada' ? 'text-green-400' : t.resultado === 'Perdida' ? 'text-red-400' : 'text-amber-400'} font-bold shrink-0">${t.resultado}</span>
-      <button onclick="borrarRegistro('topes','${t.id}')" class="btn danger !px-3 !py-2 text-xs shrink-0 mt-2 sm:mt-0">Eliminar</button>
-    </div>`;
-  }).join('') || (idsSemana.size > 0 ? estadoVacio('trophy', 'Sin topes esta semana', `No hay topes programados para la Semana ${semanaActual}.`) : estadoVacio('trophy', 'Sin topes', 'Registra un tope para comenzar el historial de peleas y el seguimiento de líneas.'))}
+      <div class="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="text-zinc-400">Último trabajo <span class="mono text-zinc-200 font-semibold">(Tope #${total})</span></span>
+        <span class="mono font-bold text-zinc-100">${E(fmtFechaTope(ultimo))} · ${E(fmtPeso(ultimo.peso ?? ultimo.libras))}</span>
+      </div>
+      <div class="mt-auto flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+        <button type="button" onclick="event.stopPropagation();formTope('${gid}')" class="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-bold text-amber-300 transition hover:bg-amber-500/20"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Agregar tope</button>
+        <button type="button" onclick="event.stopPropagation();abrirFichaTopesGallo('${gid}')" class="inline-flex items-center gap-1 text-xs font-bold text-amber-400 hover:text-amber-300 transition">Ver ficha (${total})<i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+      </div>
+    </article>`;
+  }).join('') || (idsSemana.size > 0 ? estadoVacio('trophy', 'Sin topes esta semana', `No hay topes programados para la Semana ${semanaActual}.`) : estadoVacio('trophy', 'Sin topes', 'Registra un trabajo de tope con fecha y peso para ver una ficha agrupada por gallo.'))}
   </div>`;
 }
 
@@ -1744,7 +1914,7 @@ function listosHTML() {
 
 function categoriasHTML() {
   const chips = [
-    { t: 'Gallos Peleados', f: 'peleados', i: 'trophy', c: 'text-red-400', d: 'Con al menos una pelea registrada' },
+    { t: 'Con Topes', f: 'contopes', i: 'trophy', c: 'text-red-400', d: 'Con al menos un trabajo de tope registrado' },
     { t: 'Sin Identificar', f: 'identificar', i: 'user', c: 'text-zinc-400', d: 'Sin nombre o sin placa asignada' },
     { t: 'Crias', f: 'crias', i: 'egg', c: 'text-green-400', d: 'Estado: En Cría / Levante' },
     { t: 'Pollos', f: 'pollos', i: 'chicken', c: 'text-yellow-400', d: 'Sexo: Pollo' },
@@ -1771,7 +1941,7 @@ function categoriaAveHTML(titulo, filtro, vacioMsg) {
   </div>`;
 }
 
-function peleadosHTML() { return categoriaAveHTML('Gallos Peleados', a => esGallo(a) && recAve(a).jugadas > 0, 'No hay gallos con peleas registradas.'); }
+function contopesHTML() { return categoriaAveHTML('Con Topes', a => topesDeGallo(a.id).length > 0, 'No hay gallos con trabajos de tope registrados.'); }
 function identificarHTML() { return categoriaAveHTML('Sin Identificar', a => !a.nombre || !a.placa, 'Todas las aves están identificadas.'); }
 function criasHTML() { return categoriaAveHTML('Crias', a => a.estado === 'En Cría/Levante', 'No hay crías registradas.'); }
 function pollosHTML() { return categoriaAveHTML('Pollos', a => a.sexo === 'Pollo', 'No hay pollos registrados.'); }
@@ -1779,7 +1949,7 @@ function gallosHTML() { return categoriaAveHTML('Gallos', a => a.sexo === 'Gallo
 function padrotesHTML() { return categoriaAveHTML('Padrotes', a => a.estado === 'Padrote', 'No hay padrotes registrados.'); }
 
 const categoriaMap = {
-  peleados: peleadosHTML,
+  contopes: contopesHTML,
   identificar: identificarHTML,
   crias: criasHTML,
   pollos: pollosHTML,
@@ -1925,9 +2095,9 @@ async function dibujarCert(a, marca) {
 
   g.fillStyle = '#f4f4f5'; g.font = 'bold 54px sans-serif'; g.fillText(a.nombre, 450, 515, 740);
   g.font = '28px sans-serif'; g.fillStyle = '#a1a1aa';
-  const r = recAve(a);
-  g.fillText(`Placa ${a.placa} · ${a.sexo} · ${a.color} · ${a.cresta}`, 450, 560, 740);
-  g.fillText(`Edad: ${edad(a.nac)} · Línea: ${a.linea || '—'} · Peleas: ${r.ganadas}G/${r.jugadas}P`, 450, 600, 740);
+  const nTopes = topesDeGallo(a.id).length;
+  g.fillText(`Placa ${a.placa}${a.marcaje ? ' · Marcaje: ' + a.marcaje : ''}${a.peso ? ' · ' + fmtPeso(a.peso) : ''}`, 450, 560, 740);
+  g.fillText(`Línea: ${a.linea || '—'} · Clasificación: ${a.clasificacion || '—'} · Topes: ${nTopes}`, 450, 600, 740);
 
   const caja = (x, y, v, dorado) => {
     const x0 = v && ave(v);
@@ -2212,11 +2382,11 @@ function cronogramaHTML(){
 function registroSemanalHTML(){
   const s = semanaActual;
   const traq = db.traqueos.filter(t => t.fecha.slice(0,7) === hoy().slice(0,7));
-  const topesSem = db.topes.filter(t => t.fecha.slice(0,7) === hoy().slice(0,7));
+  const topesSem = db.topes.filter(t => topeFechaParts(t).fecha.slice(0,7) === hoy().slice(0,7));
   const solSem = db.sol.filter(so => so.inicio.slice(0,7) === hoy().slice(0,7) && so.fin);
 
   const traqAves = [...new Set(traq.map(t => t.ave))].map(id => ave(id)).filter(Boolean);
-  const topesAves = [...new Set(topesSem.map(t => t.ave))].map(id => ave(id)).filter(Boolean);
+  const topesAves = [...new Set(topesSem.map(t => t.gallo_id || t.ave))].map(id => ave(id)).filter(Boolean);
   const solAves = [...new Set(solSem.map(so => so.ave))].map(id => ave(id)).filter(Boolean);
 
   return `<div class="space-y-4">
@@ -2267,9 +2437,8 @@ function registroSemanalHTML(){
               return `<tr class="border-b border-white/5"><td class="py-2">${E(nm(a))} <span class="text-xs text-zinc-500">${a.placa}</span></td><td class="py-2 text-sky-400 font-bold text-xs">Traqueo</td><td class="py-2 text-zinc-300">${t.fecha}</td><td class="py-2 text-xs text-zinc-400">${t.minutos} min · ${t.tipo}${t.peso ? ' · ' + t.peso + ' lb' : ''}</td></tr>`;
             }).join('')}
             ${topesSem.map(t => {
-              const a = ave(t.ave);
-              const op = t.oponente ? ave(t.oponente) : null;
-              return `<tr class="border-b border-white/5"><td class="py-2">${E(nm(a))} <span class="text-xs text-zinc-500">${a.placa}</span></td><td class="py-2 text-red-400 font-bold text-xs">Tope</td><td class="py-2 text-zinc-300">${t.fecha}</td><td class="py-2 text-xs text-zinc-400">${t.resultado} · ${E(fmtPeso(t.libras))}${op ? ' vs ' + E(op.placa) : ''}</td></tr>`;
+              const a = ave(t.gallo_id || t.ave);
+              return `<tr class="border-b border-white/5"><td class="py-2">${E(nm(a))} <span class="text-xs text-zinc-500">${E(a?.placa || '')}</span></td><td class="py-2 text-red-400 font-bold text-xs">Tope #${numeroTope(t)}</td><td class="py-2 text-zinc-300">${E(fmtFechaTope(t))}</td><td class="py-2 text-xs text-zinc-400">Peso: ${E(fmtPeso(t.peso ?? t.libras))}</td></tr>`;
             }).join('')}
             ${solSem.map(so => {
               const a = ave(so.ave);
@@ -2409,6 +2578,7 @@ if (localStorage.getItem('trabapro_sol') === '1') document.documentElement.class
 if (trabaActiva?.id) {
   db.traba = trabaActiva.nombre;
   db.aves = cargarCacheAvesTraba(trabaActiva.id);
+  db.topes = cargarCacheTopesTraba(trabaActiva.id);
   actualizarVistaGateTraba();
   if (!navigator.onLine) {
     estadoNube = 'error';
@@ -2470,6 +2640,18 @@ function iniciarRealtimeGallos() {
           cargarGallos(true);
         }
       )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'topes',
+          filter: `traba_id=eq.${trabaActiva.id}`
+        },
+        () => {
+          cargarTopes(true);
+        }
+      )
       .subscribe();
   } catch (err) {
     console.warn('No se pudo activar la suscripción en tiempo real:', err);
@@ -2515,6 +2697,7 @@ async function entrarTraba() {
     localStorage.setItem(TRABA_KEY, JSON.stringify(trabaActiva));
     db.traba = data.nombre;
     db.aves = cargarCacheAvesTraba(trabaActiva.id);
+    db.topes = cargarCacheTopesTraba(trabaActiva.id);
     actualizarVistaGateTraba();
     go('home');
     iniciarRealtimeGallos();
@@ -2525,6 +2708,61 @@ async function entrarTraba() {
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'Entrar'; }
   }
+}
+
+async function cargarTopes(silencioso = false) {
+  if (!trabaActiva?.id) return null;
+  try {
+    validarConfigSupabase();
+    const trabaIdActual = trabaActiva.id;
+    const { data, error } = await supabase
+      .from('topes')
+      .select('*')
+      .eq('traba_id', trabaIdActual)
+      .order('fecha', { ascending: true })
+      .order('creado_en', { ascending: true });
+
+    if (error) throw error;
+    if (!trabaActiva || trabaActiva.id !== trabaIdActual) return null;
+
+    db.topes = (data || []).map(mapearTopeNube);
+    save();
+    render();
+    if (_modalTopesGalloId) abrirFichaTopesGallo(_modalTopesGalloId);
+    return db.topes;
+  } catch (err) {
+    console.warn('No se pudieron cargar los topes desde Supabase:', err);
+    if (!silencioso) {
+      toast(`⚠️ No se pudieron cargar los topes: ${err?.message || 'verifica si ejecutaste el SQL en Supabase.'}`, 'err');
+    }
+    return null;
+  }
+}
+
+async function crearTopeNube(payload) {
+  validarConfigSupabase();
+  if (!trabaActiva?.id) throw new Error('No hay una traba activa.');
+  const { data, error } = await supabase
+    .from('topes')
+    .insert([{ ...payload, traba_id: trabaActiva.id }])
+    .select();
+
+  if (error) throw error;
+  if (!data || !data.length) throw new Error('No se pudo crear el tope (revisa las políticas RLS de INSERT en public.topes).');
+  return data[0];
+}
+
+async function eliminarTopeNube(topeId) {
+  validarConfigSupabase();
+  if (!trabaActiva?.id) throw new Error('No hay una traba activa.');
+  const { error } = await supabase
+    .from('topes')
+    .delete()
+    .eq('id', topeId)
+    .eq('traba_id', trabaActiva.id);
+
+  if (error) throw error;
+  return true;
 }
 
 async function cargarGallos(silencioso = false) {
@@ -2555,6 +2793,7 @@ async function cargarGallos(silencioso = false) {
     ultimaSyncNube = new Date();
     save();
     render();
+    await cargarTopes(true);
     return db.aves;
   } catch (err) {
     console.error('Error al cargar gallos desde Supabase:', err);
@@ -2610,9 +2849,12 @@ window.entrarTraba = entrarTraba;
 window.detenerRealtimeGallos = detenerRealtimeGallos;
 window.iniciarRealtimeGallos = iniciarRealtimeGallos;
 window.cargarGallos = cargarGallos;
+window.cargarTopes = cargarTopes;
 window.crearGalloNube = crearGalloNube;
 window.actualizarGalloNube = actualizarGalloNube;
 window.eliminarGalloNube = eliminarGalloNube;
+window.crearTopeNube = crearTopeNube;
+window.eliminarTopeNube = eliminarTopeNube;
 
 // Re-sincronizar cuando vuelva la conexión a internet
 window.addEventListener('online', () => {
