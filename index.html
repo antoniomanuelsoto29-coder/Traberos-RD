@@ -635,13 +635,21 @@ db.salud ||= [];
 db.topes ||= [];
 db.planesSemanales ||= [];
 db.casta ||= [];
+const esUrlFotoNube = u => typeof u === 'string' && /^https?:\/\//i.test(u.trim());
+const fotoSrc = a => esUrlFotoNube(a?.foto_url) ? a.foto_url.trim() : '';
+const sanitizarAveCache = a => {
+  if (!a || typeof a !== 'object') return a;
+  const { foto, ...resto } = a;
+  return { ...resto, foto_url: esUrlFotoNube(a.foto_url) ? a.foto_url.trim() : '' };
+};
 const save = () => {
   try {
+    const avesLimpias = Array.isArray(db.aves) ? db.aves.map(sanitizarAveCache) : [];
     if (typeof trabaActiva !== 'undefined' && trabaActiva?.id) {
-      localStorage.setItem(KEY_AVES_TRABA(trabaActiva.id), JSON.stringify(Array.isArray(db.aves) ? db.aves : []));
+      localStorage.setItem(KEY_AVES_TRABA(trabaActiva.id), JSON.stringify(avesLimpias));
       localStorage.setItem(KEY_TOPES_TRABA(trabaActiva.id), JSON.stringify(Array.isArray(db.topes) ? db.topes : []));
     }
-    localStorage.setItem(KEY, JSON.stringify(db));
+    localStorage.setItem(KEY, JSON.stringify({ ...db, aves: avesLimpias }));
     return true;
   } catch (e) {
     console.error('No se pudo guardar', e);
@@ -714,7 +722,7 @@ function cargarCacheAvesTraba(trabaId) {
   try {
     const raw = localStorage.getItem(KEY_AVES_TRABA(trabaId));
     const arr = raw ? JSON.parse(raw) : [];
-    return Array.isArray(arr) ? arr : [];
+    return Array.isArray(arr) ? arr.map(sanitizarAveCache) : [];
   } catch (_) {
     return [];
   }
@@ -813,7 +821,9 @@ function mapearGalloNube(g, localesPrevios) {
     padre: prev?.padre || '',
     madre: prev?.madre || '',
     notas: g.notas_cuido ?? '',
-    foto: prev?.foto || '',
+    foto_url: Object.prototype.hasOwnProperty.call(g, 'foto_url')
+      ? (esUrlFotoNube(g.foto_url) ? g.foto_url.trim() : '')
+      : (esUrlFotoNube(prev?.foto_url) ? prev.foto_url.trim() : ''),
     actualizado_en: g.actualizado_en || null,
     _enNube: true
   };
@@ -890,12 +900,18 @@ function fmtPeso(v) {
   return limpia;
 }
 const fmtTiempo = v => { const m = String(v ?? '').match(/\d+(?:\.\d+)?/); return m ? `${m[0]} min` : (String(v ?? '').trim() || '—'); };
-const esFotoReal = a => !!a.foto && !/^data:image\/svg\+xml/i.test(a.foto);
+let _previewUrlTmp = null;
+function liberarPreviewTmp() {
+  if (_previewUrlTmp) {
+    try { URL.revokeObjectURL(_previewUrlTmp); } catch (_) {}
+    _previewUrlTmp = null;
+  }
+}
+const esFotoReal = a => !!fotoSrc(a);
 const ESTADO_DOT = {'Padrote':'#F59E0B','Gallina Madre':'#E0654A','En Cuido':'#EF4444','En Cría/Levante':'#4ADE80','Disponible/Listo':'#38BDF8','Vendido':'#A1A1AA','Baja':'#71717A'};
 const btnSubirFoto = a => `<button type="button" onclick="event.stopPropagation();editarAve('${a.id}')" class="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2.5 py-1.5 text-[11px] font-bold text-zinc-100 opacity-0 backdrop-blur transition hover:bg-black/85 focus:opacity-100 group-hover:opacity-100"><i data-lucide="upload" class="w-3.5 h-3.5"></i>Subir foto</button>`;
 
-function fotoHTML(a, aspect = 'aspect-[16/10]', chips = true) {
-  if (esFotoReal(a)) return `<div class="relative overflow-hidden ${aspect}"><img src="${a.foto}" alt="${E(nm(a))}" class="absolute inset-0 h-full w-full object-cover object-center group-hover:scale-105 transition duration-300"></div>`;
+function fotoPlaceholderHTML(a, aspect = 'aspect-[16/10]', chips = true) {
   return `<div class="relative overflow-hidden ${aspect}" style="background:radial-gradient(circle at 50% 30%, rgba(220,38,38,.26), transparent 58%), linear-gradient(160deg,#202026 0%,#101013 100%)" role="img" aria-label="Sin foto de ${E(nm(a))}">
     <div class="absolute inset-0 opacity-40" style="background-image:radial-gradient(rgba(255,255,255,.18) 1px,transparent 1px);background-size:16px 16px"></div>
     <div class="absolute inset-0 grid place-items-center">
@@ -908,6 +924,14 @@ function fotoHTML(a, aspect = 'aspect-[16/10]', chips = true) {
       <span class="chip !py-1 !px-2 text-[10px]"><i data-lucide="git-fork" class="w-3 h-3"></i>${E(a.linea || 'Sin línea')}</span>
     </div>` : ''}
   </div>`;
+}
+
+function fotoHTML(a, aspect = 'aspect-[16/10]', chips = true) {
+  const url = fotoSrc(a);
+  if (url) {
+    return `<div class="relative overflow-hidden ${aspect}"><img src="${E(url)}" alt="${E(nm(a))}" loading="lazy" class="absolute inset-0 h-full w-full object-cover object-center group-hover:scale-105 transition duration-300" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling?.classList.remove('hidden')"><div class="hidden absolute inset-0">${fotoPlaceholderHTML(a, 'h-full w-full', chips)}</div></div>`;
+  }
+  return fotoPlaceholderHTML(a, aspect, chips);
 }
 
 function pieTecnico(a) {
@@ -946,7 +970,7 @@ function modal(h) {
 }
 let _modalTopesGalloId = null;
 let _volverAFichaTopes = null;
-const closeM = () => { $('m').innerHTML = ''; _modalTopesGalloId = null; };
+const closeM = () => { $('m').innerHTML = ''; _modalTopesGalloId = null; fotoTmp = null; liberarPreviewTmp(); };
 
 function go(t) {
   tab = t; cur = null;
@@ -1345,12 +1369,13 @@ function nuevaAve() { if (!db.lic.activa && db.aves.length >= FREE) return paywa
 function editarAve(id) { formAve(ave(id)); }
 
 function formAve(a) {
-  a = a || {id:'',placa:'',marcaje:'',peso:'',clasificacion:'',nombre:'',sexo:'Gallo',color:'Giro',cresta:'Sierra',estado:'En Cría/Levante',linea:'',jaula:'',padre:'',madre:'',notas:'',foto:''};
+  a = a || {id:'',placa:'',marcaje:'',peso:'',clasificacion:'',nombre:'',sexo:'Gallo',color:'Giro',cresta:'Sierra',estado:'En Cría/Levante',linea:'',jaula:'',padre:'',madre:'',notas:'',foto_url:''};
   fotoTmp = null;
+  liberarPreviewTmp();
   const dl = db.aves.filter(x => x.id !== a.id).map(x => `<option value="${x.id}">${E(x.placa)} ${E(x.nombre)}</option>`).join('');
   modal(`<h3 class="text-xl font-black mb-3">${a.id ? 'Editar' : 'Registrar'} ave</h3>
   <div class="space-y-3">
-    <img id="prev" src="${a.foto || IMG('🐓')}" class="w-28 h-28 rounded-2xl object-cover mx-auto">
+    <img id="prev" src="${E(fotoSrc(a) || IMG('🐓'))}" class="w-28 h-28 rounded-2xl object-cover mx-auto bg-zinc-900 border border-white/10" onerror="this.onerror=null;this.src='${IMG('🐓')}'">
     <div class="grid grid-cols-2 gap-2">
       <label class="btn alt !py-2 !px-2 text-xs shrink-0"><i data-lucide="camera" class="w-3 h-3 shrink-0"></i> Cámara<input type="file" accept="image/*" capture="environment" onchange="fotoSel(this)" class="hidden"></label>
       <label class="btn alt !py-2 !px-2 text-xs shrink-0"><i data-lucide="image" class="w-3 h-3 shrink-0"></i> Galería<input type="file" accept="image/*" onchange="fotoSel(this)" class="hidden"></label>
@@ -1381,25 +1406,47 @@ function formAve(a) {
 }
 
 function comprimir(file) {
-  return new Promise(res => {
-    const r = new FileReader();
-    r.onload = e => {
-      const im = new Image();
-      im.onload = () => {
-        const s = 1024 / Math.max(im.width, im.height), c = document.createElement('canvas');
-        c.width = im.width * s; c.height = im.height * s;
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const maxSide = Math.max(im.width, im.height) || 1;
+        const s = Math.min(1, 1024 / maxSide);
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.width * s));
+        c.height = Math.max(1, Math.round(im.height * s));
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        res(c.toDataURL('image/jpeg', 0.85));
-      };
-      im.src = e.target.result;
+        c.toBlob(blob => {
+          URL.revokeObjectURL(u);
+          if (blob) res(blob);
+          else rej(new Error('No se pudo comprimir la imagen.'));
+        }, 'image/jpeg', 0.85);
+      } catch (err) {
+        URL.revokeObjectURL(u);
+        rej(err);
+      }
     };
-    r.readAsDataURL(file);
+    im.onerror = () => {
+      URL.revokeObjectURL(u);
+      rej(new Error('No se pudo leer la imagen seleccionada.'));
+    };
+    im.src = u;
   });
 }
 async function fotoSel(inp) {
   if (!inp.files[0]) return;
-  fotoTmp = await comprimir(inp.files[0]);
-  $('prev').src = fotoTmp;
+  try {
+    const blob = await comprimir(inp.files[0]);
+    fotoTmp = blob;
+    liberarPreviewTmp();
+    _previewUrlTmp = URL.createObjectURL(blob);
+    const prev = $('prev');
+    if (prev) prev.src = _previewUrlTmp;
+  } catch (err) {
+    console.error('Error al procesar la foto:', err);
+    toast(`⚠️ ${err?.message || 'No se pudo procesar la foto.'}`, 'err');
+  }
 }
 
 async function guardarAve(id) {
@@ -1454,26 +1501,50 @@ async function guardarAve(id) {
   try {
     if (id) {
       if (!esUUID(id)) throw new Error('Este ejemplar es solo local y no tiene un UUID en Supabase.');
-      const fila = await window.actualizarGalloNube(id, payloadNube);
       const prev = ave(id);
-      const actualizado = mapearGalloNube(fila, [{...(prev || {}), ...data, id, foto: fotoTmp || prev?.foto || ''}]);
+      if (fotoTmp) {
+        if (typeof window.subirFotoGalloNube !== 'function') throw new Error('La subida de fotos aún no está lista.');
+        if (btn) btn.textContent = 'Subiendo foto…';
+        const fotoUrl = await window.subirFotoGalloNube(id, fotoTmp);
+        payloadNube.foto_url = fotoUrl;
+        if (btn) btn.textContent = 'Guardando…';
+      }
+      const fila = await window.actualizarGalloNube(id, payloadNube);
+      const actualizado = mapearGalloNube(fila, [{...(prev || {}), ...data, id}]);
       const idx = db.aves.findIndex(x => x.id === id);
       if (idx >= 0) db.aves[idx] = actualizado;
       else db.aves.push(actualizado);
       ordenarPorPlaca();
       logActividad('ave', `Ave actualizada: ${actualizado.placa}`, `${actualizado.nombre} · ${actualizado.jaula || 'Sin jaula'}`);
       estadoNube = 'ok'; errorNube = ''; ultimaSyncNube = new Date();
+      fotoTmp = null; liberarPreviewTmp();
       save(); closeM(); toast('✅ Gallo actualizado en Supabase'); render();
     } else {
-      const fila = await window.crearGalloNube(payloadInsert);
-      const nuevo = mapearGalloNube(fila, [{...data, id: fila.id, foto: fotoTmp || IMG('🐓')}]);
+      let fila = await window.crearGalloNube(payloadInsert);
+      let avisoFoto = '';
+      if (fotoTmp) {
+        try {
+          if (typeof window.subirFotoGalloNube !== 'function') throw new Error('La subida de fotos aún no está lista.');
+          if (btn) btn.textContent = 'Subiendo foto…';
+          const fotoUrl = await window.subirFotoGalloNube(fila.id, fotoTmp);
+          fila = await window.actualizarGalloNube(fila.id, { foto_url: fotoUrl });
+        } catch (errFoto) {
+          console.error('Error al subir foto del gallo nuevo:', errFoto);
+          avisoFoto = errFoto?.message || 'error al subir la foto';
+        }
+      }
+      const nuevo = mapearGalloNube(fila, [{...data, id: fila.id}]);
       const idx = db.aves.findIndex(x => x.id === nuevo.id);
       if (idx >= 0) db.aves[idx] = nuevo;
       else db.aves.push(nuevo);
       ordenarPorPlaca();
       logActividad('ave', `Ave registrada: ${nuevo.placa}`, `${nuevo.nombre} · ${nuevo.sexo}${nuevo.jaula ? ' · ' + nuevo.jaula : ''}`);
       estadoNube = 'ok'; errorNube = ''; ultimaSyncNube = new Date();
-      save(); closeM(); toast('✅ Gallo guardado en Supabase'); render();
+      fotoTmp = null; liberarPreviewTmp();
+      save(); closeM();
+      if (avisoFoto) toast(`⚠️ Gallo creado, pero falló la foto: ${avisoFoto}`, 'err');
+      else toast('✅ Gallo guardado en Supabase');
+      render();
     }
   } catch (err) {
     console.error('Error al guardar gallo en Supabase:', err);
@@ -2014,10 +2085,18 @@ const descargar = (blob, nombre) => {
 };
 async function descargarFoto(id) {
   const a = ave(id);
-  const blob = await (await fetch(a.foto)).blob();
-  const ext = blob.type.includes('svg') ? 'svg' : blob.type.includes('png') ? 'png' : 'jpg';
-  descargar(blob, `${a.placa.replace(/[^\w-]/g, '_')}.${ext}`);
-  toast('📷 Foto descargada');
+  const url = fotoSrc(a);
+  if (!url) return toast('⚠️ Este gallo aún no tiene foto guardada en la nube.', 'err');
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('No se pudo descargar la imagen.');
+    const blob = await res.blob();
+    const ext = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
+    descargar(blob, `${a.placa.replace(/[^\w-]/g, '_')}.${ext}`);
+    toast('📷 Foto descargada');
+  } catch (err) {
+    toast(`⚠️ ${err?.message || 'Error al descargar la foto.'}`, 'err');
+  }
 }
 
 const mezcla = (p, m) => {
@@ -2063,7 +2142,9 @@ function avisaConsang() {
 }
 
 const cargar = src => new Promise(res => {
+  if (!src) return res(null);
   const im = new Image();
+  if (/^https?:\/\//i.test(src)) im.crossOrigin = 'anonymous';
   im.onload = () => res(im);
   im.onerror = () => res(null);
   im.src = src;
@@ -2085,7 +2166,7 @@ async function dibujarCert(a, marca) {
   g.font = 'bold 30px sans-serif'; g.fillText((db.traba || 'Mi Traba').toUpperCase(), 450, 110, 740);
   g.font = 'bold 56px serif'; g.fillText('CERTIFICADO DE CASTA', 450, 185, 740);
 
-  const im = await cargar(a.foto);
+  const im = await cargar(fotoSrc(a));
   g.save(); g.beginPath(); g.arc(450, 340, 120, 0, Math.PI * 2); g.clip();
   if (im) g.drawImage(im, 330, 220, 240, 240);
   else { g.fillStyle = '#2a2a2f'; g.fillRect(330, 220, 240, 240); }
@@ -2314,7 +2395,7 @@ function cronogramaHTML(){
     return `<tr>
       <td class="px-3 py-2 min-w-[120px]">
         <div class="flex items-center gap-2">
-          <div class="w-8 h-8 shrink-0 rounded-lg overflow-hidden border border-white/10 bg-zinc-900">${a.foto && !/^data:image\/svg\+xml/i.test(a.foto) ? `<img src="${a.foto}" class="w-full h-full object-cover">` : `<i data-lucide="bird" class="w-4 h-4 text-zinc-500"></i>`}</div>
+          <div class="w-8 h-8 shrink-0 rounded-lg overflow-hidden border border-white/10 bg-zinc-900 flex items-center justify-center">${fotoSrc(a) ? `<img src="${E(fotoSrc(a))}" loading="lazy" class="w-full h-full object-cover" onerror="this.onerror=null;this.style.display='none'">` : `<i data-lucide="bird" class="w-4 h-4 text-zinc-500"></i>`}</div>
           <div class="min-w-0">
             <p class="text-xs font-bold text-zinc-100 truncate">${E(a.placa)}</p>
             <p class="text-[10px] text-zinc-500 truncate">${E(nm(a) || '')}</p>
@@ -2845,6 +2926,26 @@ async function eliminarGalloNube(galloId) {
   return true;
 }
 
+async function subirFotoGalloNube(galloId, blob) {
+  validarConfigSupabase();
+  if (!trabaActiva?.id) throw new Error('No hay una traba activa.');
+  if (!galloId) throw new Error('Falta el ID del gallo para subir la foto.');
+  const filePath = `${trabaActiva.id}/${galloId}-${Date.now()}.jpg`;
+  const { error: uploadError } = await supabase
+    .storage
+    .from('fotos-gallos')
+    .upload(filePath, blob, {
+      contentType: 'image/jpeg',
+      upsert: true
+    });
+
+  if (uploadError) throw uploadError;
+
+  const publicUrl = supabase.storage.from('fotos-gallos').getPublicUrl(filePath)?.data?.publicUrl;
+  if (!publicUrl) throw new Error('No se pudo obtener la URL pública de la foto.');
+  return publicUrl;
+}
+
 window.entrarTraba = entrarTraba;
 window.detenerRealtimeGallos = detenerRealtimeGallos;
 window.iniciarRealtimeGallos = iniciarRealtimeGallos;
@@ -2855,6 +2956,7 @@ window.actualizarGalloNube = actualizarGalloNube;
 window.eliminarGalloNube = eliminarGalloNube;
 window.crearTopeNube = crearTopeNube;
 window.eliminarTopeNube = eliminarTopeNube;
+window.subirFotoGalloNube = subirFotoGalloNube;
 
 // Re-sincronizar cuando vuelva la conexión a internet
 window.addEventListener('online', () => {
